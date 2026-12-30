@@ -1,0 +1,46 @@
+# Runtime data & local state
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.jsonl
+data/*.tmp
+data/learned_*.json
+data/scope.json
+data/egress_allowlist.json
+data/rule_history/
+data/regression_cases/
+data/intel_cache/
+data/backups/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Testing & linting caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Agent metadata (if local)
+.agents/

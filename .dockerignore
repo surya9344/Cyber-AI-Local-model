@@ -1,0 +1,33 @@
+# Version control & agent metadata
+.git
+.gitignore
+.agents
+
+# Python caches & virtual environments
+__pycache__
+*.py[cod]
+*$py.class
+.venv
+venv
+env
+.pytest_cache
+.ruff_cache
+.mypy_cache
+*.egg-info
+dist
+build
+
+# Runtime data & local state (mounted at runtime)
+data/
+*.db
+*.db-wal
+*.db-shm
+*.jsonl
+
+# Tests & root docs (keep prompts/**/*.md!)
+tests/
+/*.md
+.env
+.env.*
+docker-compose*.yml
+Dockerfile

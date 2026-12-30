@@ -1,0 +1,45 @@
+{
+  "version": "1.0.0",
+  "prompts": {
+    "orchestrator": {
+      "version": "1.0.0",
+      "path": "orchestrator/v1.0.0.md",
+      "sha256": "b627570eb6cec38ca5d91ad83e4ca4cd22d9285d07da74f857e2360c4b8b04bd"
+    },
+    "recon": {
+      "version": "1.0.0",
+      "path": "recon/v1.0.0.md",
+      "sha256": "64209bcaab14e846d047bb4129e1876f5e9165f7551ff0a0f81394d59d966dad"
+    },
+    "analyzer": {
+      "version": "1.0.0",
+      "path": "analyzer/v1.0.0.md",
+      "sha256": "ca77d9f9959079a3c6a328aae5d35dde17298bc635cde7c9dfbd828e05404039"
+    },
+    "validator": {
+      "version": "1.0.0",
+      "path": "validator/v1.0.0.md",
+      "sha256": "223b2a4f1b4189c97e0747e15a9c171dccd781b396c5b59ad353e2a36d9eb1a9"
+    },
+    "remediation": {
+      "version": "1.0.0",
+      "path": "remediation/v1.0.0.md",
+      "sha256": "89b12c7473c3c1bf21f8033ad8d359a151ea2681d9cb401eafc368104b5a3ba5"
+    },
+    "critic": {
+      "version": "1.0.0",
+      "path": "critic/v1.0.0.md",
+      "sha256": "2e0dd892bec852603bf34a3a207b226e6f4174ff626d20f0bbc21b4b81286647"
+    },
+    "optimizer": {
+      "version": "1.0.0",
+      "path": "optimizer/v1.0.0.md",
+      "sha256": "7f3325e78539c1424f41f3086c7dd10163eaf7845f5594e05969fc36f574b75e"
+    },
+    "gatekeeper": {
+      "version": "1.0.0",
+      "path": "gatekeeper/v1.0.0.md",
+      "sha256": "0a604f5a7be8fbea64c485e7836c292c925a299c0a3c30e5134919081ae9b4f6"
+    }
+  }
+}
