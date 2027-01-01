@@ -1,5 +1,12 @@
 # CyberGuard Multi-Agent AI
 
+[![CI](https://github.com/surya9344/Cyber-AI-Local-model/actions/workflows/ci.yml/badge.svg)](https://github.com/surya9344/Cyber-AI-Local-model/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/surya9344/Cyber-AI-Local-model)](https://github.com/surya9344/Cyber-AI-Local-model/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
+[![Mode: Offline-First](https://img.shields.io/badge/Mode-Offline--First-success.svg)](#key-features)
+[![Security: Defensive Only](https://img.shields.io/badge/Security-Defensive%20Only-brightgreen.svg)](SECURITY.md)
+
 **Strictly defensive, local-first, self-learning multi-agent cybersecurity platform** — packaged as a single-command Web Command Center and headless CLI for auditing **OS**, **Network**, **Application (AppSec)**, and **Web Application (WebAppSec)** security posture.
 
 > **Offline by Default · Zero GPU Required · Zero External CDN Dependencies · Bounded Self-Learning · MIT License**
