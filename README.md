@@ -11,6 +11,23 @@
 
 > **Offline by Default · Zero GPU Required · Zero External CDN Dependencies · Bounded Self-Learning · MIT License**
 
+<p align="center">
+  <img src="assets/cyberguard-demo.gif" alt="CyberGuard Multi-Agent AI — Dark SOC Command Center Demo" width="100%" />
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="assets/screenshot-command-center.png" alt="CyberGuard Command Center Overview" width="100%" /><br />
+      <sub><strong>Command Center</strong> — Risk posture, runtime badges, and severity breakdown</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="assets/screenshot-findings.png" alt="CyberGuard Findings and Remediation" width="100%" /><br />
+      <sub><strong>Findings &amp; Remediation</strong> — Verified findings, confidence scores &amp; live self-learning updates</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## ⚠️ Defensive & Authorized Use Notice
