@@ -97,6 +97,33 @@ class LLMProvider:
         self.openai_base_url = openai_base_url.rstrip("/")
         self.openai_model = openai_model
         self.openai_api_key = openai_api_key
+        self._standalone_model: Any | None = None
+        self._standalone_model_attempted: bool = False
+
+    def _get_standalone_model(self) -> Any | None:
+        """Lazily load the default pure-Python standalone model if available."""
+        if not self._standalone_model_attempted:
+            self._standalone_model_attempted = True
+            try:
+                from app.engine.standalone_model import load_default_model
+
+                self._standalone_model = load_default_model()
+            except Exception:
+                self._standalone_model = None
+        return self._standalone_model
+
+    def classify_finding(self, text: str) -> dict[str, Any] | None:
+        """Classify security finding text using the offline standalone model, if loaded."""
+        if not (text or "").strip():
+            return None
+        model = self._get_standalone_model()
+        if model is None:
+            return None
+        try:
+            pred = model.predict(text)
+            return pred if isinstance(pred, dict) else None
+        except Exception:
+            return None
 
     def configure(
         self,
@@ -129,14 +156,21 @@ class LLMProvider:
         return self.status()
 
     def status(self) -> dict[str, Any]:
+        standalone_loaded = False
         active_model = "deterministic-offline"
-        if self.provider == "ollama":
+        if self.provider == "offline":
+            model = self._get_standalone_model()
+            standalone_loaded = model is not None
+            if standalone_loaded:
+                active_model = "standalone-cyber-model"
+        elif self.provider == "ollama":
             active_model = self.ollama_model
         elif self.provider == "openai_compat":
             active_model = self.openai_model or "unconfigured"
         return {
             "active_provider": self.provider,
             "active_model": active_model,
+            "standalone_model_loaded": standalone_loaded,
             "ollama_url": f"http://{self.ollama_host}"
             if not self.ollama_host.startswith(("http://", "https://"))
             else self.ollama_host,
@@ -202,19 +236,47 @@ class LLMProvider:
         """Invoke the configured provider expecting a structured JSON object."""
         start = time.monotonic()
         if self.provider == "offline":
-            payload = fallback_payload or {
-                "mode": "offline",
-                "role": role,
-                "status": "deterministic_ok",
-                "summary": "Processed locally via deterministic offline engine (TIER_0_OFFLINE).",
-            }
+            prediction = self.classify_finding(user_prompt)
+            active_model = "standalone-cyber-model" if prediction is not None else "deterministic-offline"
+            metadata: dict[str, Any] = {}
+            if prediction is not None:
+                metadata["standalone_prediction"] = prediction
+            if fallback_payload is not None:
+                payload = dict(fallback_payload)
+            elif prediction is not None:
+                domain = prediction.get("domain", "unknown")
+                dom_conf = float(prediction.get("domain_confidence", 0.0) or 0.0)
+                severity = prediction.get("severity", "info")
+                sev_conf = float(prediction.get("severity_confidence", 0.0) or 0.0)
+                remediation = str(prediction.get("remediation") or "").strip()
+                summary = (
+                    f"Classified locally via standalone offline model "
+                    f"(domain={domain} [{dom_conf:.2f}], severity={severity} [{sev_conf:.2f}])."
+                )
+                if remediation:
+                    summary += f" Hint: {remediation}"
+                payload = {
+                    "mode": "offline",
+                    "role": role,
+                    "status": "standalone_model_ok",
+                    "summary": summary,
+                    "prediction": prediction,
+                }
+            else:
+                payload = {
+                    "mode": "offline",
+                    "role": role,
+                    "status": "deterministic_ok",
+                    "summary": "Processed locally via deterministic offline engine (TIER_0_OFFLINE).",
+                }
             return LLMResponse(
                 ok=True,
                 provider="offline",
-                model="deterministic-offline",
+                model=active_model,
                 content=json.dumps(payload),
                 parsed_json=payload,
                 latency_ms=int((time.monotonic() - start) * 1000),
+                metadata=metadata,
             )
 
         if self.provider == "ollama":

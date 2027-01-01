@@ -190,20 +190,58 @@ class ReporterAgent(BaseAgent):
             verdict_counts[vd] = verdict_counts.get(vd, 0) + 1
             domain_counts[dm] = domain_counts.get(dm, 0) + 1
 
-        # 4. Generate draft-only RemediationPlan objects (NEVER auto-applied)
+        # 4. Optionally enrich findings with standalone offline model guidance
+        classifier = getattr(context.llm, "classify_finding", None)
+        enriched_count = 0
+        if callable(classifier):
+            for f in deduped:
+                query = f"{f.rule_id} {f.title} {f.description} {f.evidence}".strip()
+                try:
+                    pred = classifier(query)
+                except Exception:
+                    pred = None
+                if not isinstance(pred, dict):
+                    continue
+                dom_conf = float(pred.get("domain_confidence", 0.0) or 0.0)
+                if dom_conf < 0.45:
+                    continue
+                f.metadata["standalone_model"] = {
+                    "domain": pred.get("domain"),
+                    "domain_confidence": round(dom_conf, 4),
+                    "severity": pred.get("severity"),
+                    "severity_confidence": round(float(pred.get("severity_confidence", 0.0) or 0.0), 4),
+                    "category": pred.get("category"),
+                    "remediation": pred.get("remediation", ""),
+                    "similar_cases": (pred.get("similar_cases") or [])[:3],
+                }
+                enriched_count += 1
+
+        # 5. Generate draft-only RemediationPlan objects (NEVER auto-applied)
         plans: list[RemediationPlan] = []
         for f in deduped:
             vd = f.verdict.value if isinstance(f.verdict, ValidationVerdict) else str(f.verdict)
             if vd == ValidationVerdict.FALSE_POSITIVE.value:
                 continue
+            model_info = f.metadata.get("standalone_model") if isinstance(f.metadata, dict) else None
+            model_hint = ""
+            if isinstance(model_info, dict):
+                model_hint = str(model_info.get("remediation") or "").strip()
             snippet, verify, rollback = _SNIPPETS.get(
                 f.rule_id,
                 (
-                    f"# Draft review for {f.rule_id}\n# {f.remediation or 'Review component configuration.'}",
+                    f"# Draft review for {f.rule_id}\n# {f.remediation or model_hint or 'Review component configuration.'}",
                     "Re-run CyberGuard defensive scan after applying approved change.",
                     "Revert configuration change from backup/version control if unexpected behavior occurs.",
                 ),
             )
+            steps = [
+                f"Confirm finding evidence at `{f.location}` in a change window.",
+                f.remediation or model_hint or "Apply least-privilege defensive hardening.",
+                "Validate functionality and confirm finding no longer triggers.",
+            ]
+            if model_hint and model_hint != (f.remediation or ""):
+                cat = model_info.get("category") or "general" if isinstance(model_info, dict) else "general"
+                steps.append(f"Standalone model guidance ({cat}): {model_hint}")
             plan = RemediationPlan(
                 finding_id=f.id,
                 rule_id=f.rule_id,
@@ -211,12 +249,8 @@ class ReporterAgent(BaseAgent):
                 priority=f.severity,  # type: ignore[arg-type]
                 draft_only=True,
                 requires_human_change_approval=True,
-                summary=f.remediation or f.description or f"Review and harden {f.location}.",
-                steps=[
-                    f"Confirm finding evidence at `{f.location}` in a change window.",
-                    f.remediation or "Apply least-privilege defensive hardening.",
-                    "Validate functionality and confirm finding no longer triggers.",
-                ],
+                summary=f.remediation or model_hint or f.description or f"Review and harden {f.location}.",
+                steps=steps,
                 config_snippet=snippet,
                 verification_step=verify,
                 rollback_note=rollback,
@@ -251,5 +285,6 @@ class ReporterAgent(BaseAgent):
                 "verdict_breakdown": verdict_counts,
                 "domain_breakdown": domain_counts,
                 "remediation_plans_count": len(plans),
+                "standalone_enriched_count": enriched_count,
             },
         )
