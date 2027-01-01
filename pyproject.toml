@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cyberguard-multiagent-ai"
-version = "1.0.0"
+version = "2.0.0"
 description = "Strictly defensive, local-first Cybersecurity Multi-Agent AI platform with bounded self-learning."
 readme = "README.md"
 requires-python = ">=3.10"

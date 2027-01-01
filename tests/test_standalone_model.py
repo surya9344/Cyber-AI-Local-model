@@ -184,6 +184,7 @@ class TestStandaloneCyberModel(unittest.TestCase):
         model = StandaloneCyberModel()
         model.fit(_sample_examples()[:4])
         before = model.stats()["learned_count"]
+        before_finding_sev_total = sum(model.stats()["finding_severities"].values())
         model.learn_example(
             text="Docker daemon socket exposed unauthenticated on tcp port 2375",
             domain="os",
@@ -192,14 +193,63 @@ class TestStandaloneCyberModel(unittest.TestCase):
             category="container_security",
             remediation="Bind Docker daemon to a local Unix socket with restricted permissions.",
         )
+        model.learn_example(
+            text="Docker daemon bound to rootless Unix socket with mutual TLS verified",
+            domain="os",
+            label="benign",
+            severity="info",
+            category="container_security",
+            remediation="No action needed; container daemon posture is hardened.",
+        )
         after_stats = model.stats()
-        self.assertEqual(after_stats["learned_count"], before + 1)
-        self.assertEqual(after_stats["total_examples"], 5)
+        self.assertEqual(after_stats["learned_count"], before + 2)
+        self.assertEqual(after_stats["total_examples"], 6)
+        self.assertEqual(sum(after_stats["finding_severities"].values()), before_finding_sev_total + 1)
+        self.assertNotIn("info", after_stats["finding_severities"])
 
         pred = model.predict("unauthenticated Docker daemon socket exposed on port 2375")
         self.assertEqual(pred["domain"], "os")
         self.assertEqual(pred["category"], "container_security")
         self.assertIn("Unix socket", pred["remediation"])
+
+    def test_label_conditioned_severity_prediction(self) -> None:
+        model = StandaloneCyberModel(alpha=1.0)
+        model.fit(_sample_examples())
+        self.assertNotIn("info", model.stats()["finding_severities"])
+
+        benign_pred = model.predict("HTTPS service on port 443 enforces TLS 1.3 with strong AEAD ciphers")
+        self.assertEqual(benign_pred["label"], "benign")
+        self.assertEqual(benign_pred["severity"], "info")
+        self.assertEqual(benign_pred["severity_confidence"], benign_pred["label_confidence"])
+
+        finding_pred = model.predict("Hardcoded API secret token committed directly in application config file")
+        self.assertEqual(finding_pred["label"], "finding")
+        self.assertEqual(finding_pred["severity"], "critical")
+        self.assertNotEqual(finding_pred["severity"], "info")
+
+    def test_v1_json_backward_compatibility(self) -> None:
+        model = StandaloneCyberModel(alpha=1.0)
+        model.fit(_sample_examples())
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            v1_path = Path(tmpdir) / "v1_model.json"
+            model.save(v1_path)
+            payload = json.loads(v1_path.read_text(encoding="utf-8"))
+            payload["version"] = "1.0.0"
+            payload["heads"].pop("finding_severity", None)
+            v1_path.write_text(json.dumps(payload), encoding="utf-8")
+
+            loaded = StandaloneCyberModel.load(v1_path)
+            self.assertEqual(loaded.stats()["finding_severities"], {})
+
+            finding_pred = loaded.predict("Legacy TLS 1.0 and TLS 1.1 enabled on TCP port 443")
+            self.assertEqual(finding_pred["label"], "finding")
+            self.assertIn(finding_pred["severity"], {"critical", "high", "medium", "low", "info"})
+
+            benign_pred = loaded.predict("HTTPS service on port 443 enforces TLS 1.3 with strong AEAD ciphers")
+            self.assertEqual(benign_pred["label"], "benign")
+            self.assertEqual(benign_pred["severity"], "info")
+            self.assertEqual(benign_pred["severity_confidence"], benign_pred["label_confidence"])
 
     def test_save_and_load_pure_json_round_trip(self) -> None:
         model = StandaloneCyberModel(alpha=0.5)
@@ -211,7 +261,8 @@ class TestStandaloneCyberModel(unittest.TestCase):
             model.save(path)
             raw = path.read_text(encoding="utf-8")
             parsed = json.loads(raw)
-            self.assertEqual(parsed["version"], "1.0.0")
+            self.assertEqual(parsed["version"], "2.0.0")
+            self.assertIn("finding_severity", parsed["heads"])
             self.assertEqual(parsed["metadata"]["trained_on"], "unit_test")
 
             loaded = StandaloneCyberModel.load(path)

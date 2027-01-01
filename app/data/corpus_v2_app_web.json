@@ -1,0 +1,2005 @@
+{
+  "version": "2.0.0-part-app-web",
+  "examples": [
+    {
+      "id": "app2_001",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "sql_injection_defense",
+      "text": "Data access layer builds SQL SELECT statements by concatenating unsanitized user filter strings directly into query text.",
+      "remediation": "Replace string concatenation with parameterized queries or prepared statements using bound variables, and enforce an allowlist for dynamic sort or column identifiers.",
+      "split": "train"
+    },
+    {
+      "id": "app2_002",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "sql_injection_defense",
+      "text": "Reporting microservice interpolates request query parameters into raw ORM SQL fragments for date-range filtering.",
+      "remediation": "Refactor raw SQL fragments to typed ORM filter expressions or bind parameters, and apply least-privilege read-only database roles.",
+      "split": "train"
+    },
+    {
+      "id": "app2_003",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "command_injection_defense",
+      "text": "Document export worker invokes subprocess.run with shell=True while interpolating user-supplied filename prefixes.",
+      "remediation": "Pass command arguments as an explicit list with shell=False, validate filenames against a strict allowlist pattern, and avoid shell interpreters.",
+      "split": "train"
+    },
+    {
+      "id": "app2_004",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "command_injection_defense",
+      "text": "Network diagnostics helper calls os.system using unvalidated hostname input received from an internal REST handler.",
+      "remediation": "Replace os.system with subprocess.run using shell=False and an argument list, or use native Python socket/DNS libraries with strict hostname validation.",
+      "split": "train"
+    },
+    {
+      "id": "app2_005",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "deserialization_defense",
+      "text": "Session cache loader calls pickle.loads on base64-encoded client cookie payloads during request authentication.",
+      "remediation": "Eliminate pickle for untrusted or client-facing data; switch to signed JSON payloads with HMAC verification and strict schema validation.",
+      "split": "train"
+    },
+    {
+      "id": "app2_006",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "deserialization_defense",
+      "text": "Configuration importer parses uploaded YAML documents using yaml.load with an unrestricted loader class.",
+      "remediation": "Replace unrestricted YAML loading with yaml.safe_load and validate parsed structures against a strict JSON Schema before applying settings.",
+      "split": "train"
+    },
+    {
+      "id": "app2_007",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "secrets_management",
+      "text": "Backend repository contains a committed production database connection string with plaintext password in config/settings.py.",
+      "remediation": "Remove hardcoded credentials immediately, rotate the exposed database password, migrate secrets to a managed vault or KMS, and enable pre-commit secret scanning.",
+      "split": "train"
+    },
+    {
+      "id": "app2_008",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "secrets_management",
+      "text": "CI deployment manifest stores a live cloud service account private key directly inside a tracked environment file.",
+      "remediation": "Revoke and rotate the exposed key, inject short-lived federated workload identity credentials at runtime, and purge sensitive files from repository history.",
+      "split": "train"
+    },
+    {
+      "id": "app2_009",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "jwt_security",
+      "text": "JWT verification middleware accepts tokens with the 'none' algorithm and skips cryptographic signature checking on API calls.",
+      "remediation": "Explicitly pin allowed signing algorithms (such as RS256 or ES256), reject 'none' tokens unconditionally, and require valid signature, exp, iss, and aud claims.",
+      "split": "train"
+    },
+    {
+      "id": "app2_010",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "jwt_security",
+      "text": "Authentication service signs production JWTs with a static four-character fallback string when the environment variable is unset.",
+      "remediation": "Fail closed at startup if the signing key is missing, enforce high-entropy 256-bit keys or asymmetric JWKS-managed keys, and implement periodic key rotation.",
+      "split": "train"
+    },
+    {
+      "id": "app2_011",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "path_traversal_defense",
+      "text": "File download controller joins user-supplied relative paths directly onto the storage directory without canonicalization.",
+      "remediation": "Canonicalize resolved paths with Path.resolve(), verify the target starts with the intended base directory, and serve files by opaque database IDs.",
+      "split": "train"
+    },
+    {
+      "id": "app2_012",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "path_traversal_defense",
+      "text": "Archive extraction routine unpacks uploaded ZIP entries to disk without checking for parent directory references or symlinks.",
+      "remediation": "Validate every archive member path before extraction to block parent traversals, absolute paths, and symlink targets outside the sandboxed staging directory.",
+      "split": "train"
+    },
+    {
+      "id": "app2_013",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "xml_security",
+      "text": "Invoice parser processes untrusted XML payloads using a default parser configured with external entity resolution enabled.",
+      "remediation": "Switch to a hardened parser such as defusedxml with DTD processing, external entities, and entity expansion explicitly disabled.",
+      "split": "train"
+    },
+    {
+      "id": "app2_014",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "crypto_hygiene",
+      "text": "Password verification routine compares user passwords against unsalted MD5 digests stored in the primary user table.",
+      "remediation": "Migrate password storage to Argon2id or bcrypt with unique per-user salts and appropriate work factors, transparently rehashing on next login.",
+      "split": "train"
+    },
+    {
+      "id": "app2_015",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "memory_safety",
+      "text": "Native C parsing helper copies variable-length HTTP header values into a fixed 256-byte stack buffer using unbounded strcpy.",
+      "remediation": "Replace unbounded copy functions with bounds-checked alternatives (such as snprintf or explicit length checks), enable ASLR/stack canaries, and compile with sanitizers in CI.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_016",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "code_execution_defense",
+      "text": "Workflow rules engine evaluates tenant-provided formula strings directly with Python eval in the main application process.",
+      "remediation": "Remove eval/exec on dynamic expressions and replace with a safe declarative AST evaluator or sandboxed expression language with strict operation allowlists.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_017",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "auth_hardening",
+      "text": "Internal microservice accepts unsigned caller-asserted X-User-Role headers directly from network requests without verifying identity.",
+      "remediation": "Authenticate every service-to-service request using mTLS or verified short-lived JWTs and ignore client-supplied role headers unless signed by a trusted gateway.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_018",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "critical",
+      "category": "secrets_management",
+      "text": "Container image build bakes an API master signing secret into a Dockerfile ENV layer readable by anyone with registry pull access.",
+      "remediation": "Remove secrets from Dockerfile layers, inject credentials at runtime via orchestrator secret mounts, and rotate the exposed signing key immediately.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_019",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "output_encoding",
+      "text": "Server-side email template engine disables automatic HTML escaping globally while rendering customer-supplied display names.",
+      "remediation": "Enable auto-escaping by default across all template environments and apply context-appropriate encoding for HTML, attribute, and URL contexts.",
+      "split": "train"
+    },
+    {
+      "id": "app2_020",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "crypto_hygiene",
+      "text": "Sensitive customer PII columns are encrypted using AES in ECB mode with a single static application-wide key.",
+      "remediation": "Replace ECB mode with authenticated encryption (AES-256-GCM or ChaCha20-Poly1305) using unique nonces per record and KMS-managed envelope keys.",
+      "split": "train"
+    },
+    {
+      "id": "app2_021",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "crypto_hygiene",
+      "text": "Password hashing helper uses single-pass SHA-1 without salt or key-stretching iterations for local account credentials.",
+      "remediation": "Upgrade hashing to Argon2id or bcrypt with calibrated cost parameters and implement a seamless migration path during user authentication.",
+      "split": "train"
+    },
+    {
+      "id": "app2_022",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "crypto_hygiene",
+      "text": "Application generates password-reset tokens using Python's non-cryptographic random module instead of a CSPRNG.",
+      "remediation": "Use the secrets module (secrets.token_urlsafe) or OS CSPRNG APIs for all session identifiers, reset tokens, nonces, and cryptographic keys.",
+      "split": "train"
+    },
+    {
+      "id": "app2_023",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "dependency_security",
+      "text": "Production Python service installs an unpatched cryptography dependency flagged with a known high-severity memory vulnerability.",
+      "remediation": "Upgrade the affected package to a patched release, lock transitive versions with cryptographic hashes, and enforce automated SCA gates in CI.",
+      "split": "train"
+    },
+    {
+      "id": "app2_024",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "dependency_security",
+      "text": "Containerized Node.js backend ships multiple transitive packages with unpatched high-severity prototype pollution advisories.",
+      "remediation": "Run dependency updates and overrides to remediate high-severity advisories, regenerate the lockfile, and fail builds on unwaived critical/high CVEs.",
+      "split": "train"
+    },
+    {
+      "id": "app2_025",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "debug_mode",
+      "text": "Production Flask API runs with debug=True exposed on the container interface, enabling interactive debugger metadata on errors.",
+      "remediation": "Disable debug mode in all production configurations, run behind a hardened WSGI/ASGI server, and fail deployment checks if debug flags are enabled.",
+      "split": "train"
+    },
+    {
+      "id": "app2_026",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "audit_logging",
+      "text": "Authentication middleware writes full Authorization bearer headers and session cookies into application debug log files.",
+      "remediation": "Configure structured log redaction filters to strip Authorization headers, cookies, tokens, and secrets before emission, and rotate any exposed logs.",
+      "split": "train"
+    },
+    {
+      "id": "app2_027",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "audit_logging",
+      "text": "Database exception handler logs raw SQL parameters containing full user passwords and payment card fields to stdout.",
+      "remediation": "Sanitize exception telemetry to omit sensitive field values, log only correlation IDs and safe error codes, and restrict access to centralized logs.",
+      "split": "train"
+    },
+    {
+      "id": "app2_028",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "race_condition_defense",
+      "text": "Wallet balance transfer handler reads the current balance and writes the updated value in separate non-transactional queries.",
+      "remediation": "Wrap balance updates in an atomic database transaction with row-level locking (SELECT FOR UPDATE) or optimistic concurrency control.",
+      "split": "train"
+    },
+    {
+      "id": "app2_029",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "race_condition_defense",
+      "text": "Coupon redemption service checks usage count outside a transaction, allowing concurrent requests to exceed redemption limits.",
+      "remediation": "Enforce unique/count constraints inside the database transaction and use atomic conditional updates to eliminate time-of-check-to-time-of-use gaps.",
+      "split": "train"
+    },
+    {
+      "id": "app2_030",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "cicd_security",
+      "text": "GitHub Actions workflow runs with permissions: write-all and executes pull-request checks with access to deployment secrets.",
+      "remediation": "Set explicit least-privilege job permissions (default read-only), separate untrusted PR builds from deployment jobs, and use OIDC short-lived tokens.",
+      "split": "train"
+    },
+    {
+      "id": "app2_031",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "cicd_security",
+      "text": "Release pipeline downloads third-party build scripts over HTTPS and pipes them directly into bash without checksum verification.",
+      "remediation": "Pin external tooling to immutable releases or commit SHAs, verify cryptographic signatures or SHA-256 checksums before execution, and mirror trusted artifacts.",
+      "split": "train"
+    },
+    {
+      "id": "app2_032",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "jwt_security",
+      "text": "JWT access tokens are issued with a 90-day lifetime and no revocation list or refresh-token rotation mechanism exists.",
+      "remediation": "Shorten access token TTLs to 5-15 minutes, use rotating refresh tokens with reuse detection, and enforce server-side session revocation on logout.",
+      "split": "train"
+    },
+    {
+      "id": "app2_033",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "xml_security",
+      "text": "Legacy SOAP client parses remote XML responses with entity expansion limits disabled, exposing the worker to memory exhaustion.",
+      "remediation": "Configure XML parsers to forbid DTDs and cap entity expansion, or migrate integrations to strictly validated JSON REST APIs.",
+      "split": "train"
+    },
+    {
+      "id": "app2_034",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "path_traversal_defense",
+      "text": "Log viewer endpoint passes a user-selected filename to open() with only a naive string replace removing '../' once.",
+      "remediation": "Avoid string replacement sanitization; canonicalize the full path, enforce base-directory containment, and map allowed log names via a fixed allowlist.",
+      "split": "train"
+    },
+    {
+      "id": "app2_035",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "tls_verification",
+      "text": "Internal HTTP client helper sets verify=False globally when calling partner billing APIs over HTTPS.",
+      "remediation": "Re-enable TLS certificate and hostname verification, configure the proper trusted CA bundle if using private CAs, and prohibit insecure overrides in production.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_036",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "memory_safety",
+      "text": "Image thumbnail C extension trusts untrusted width and height metadata without checking for integer overflow prior to buffer allocation.",
+      "remediation": "Validate dimensions against strict upper bounds using overflow-safe arithmetic before allocating memory, and fuzz-test binary parsers in CI.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_037",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "secrets_management",
+      "text": "Application fallback reads encryption keys from a world-readable /tmp/app_key file when KMS initialization fails.",
+      "remediation": "Fail startup loudly on KMS errors, never store cryptographic keys in world-readable temp directories, and restrict local key files to mode 0600.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_038",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "high",
+      "category": "sast_sca_gates",
+      "text": "Engineering CI pipeline executes unit tests only and merges production releases with no SAST, SCA, or secret-scanning checks.",
+      "remediation": "Add automated SAST, dependency vulnerability scanning (SCA), and secret-detection gates as required status checks before merging to main.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_039",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "dependency_security",
+      "text": "requirements.txt specifies unpinned floating package ranges (>=) with no lockfile or integrity hashes for reproducible builds.",
+      "remediation": "Pin exact transitive dependency versions in a lockfile with SHA-256 hashes (e.g. pip-compile --generate-hashes, uv.lock, or poetry.lock).",
+      "split": "train"
+    },
+    {
+      "id": "app2_040",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "dependency_security",
+      "text": "Build pipeline does not generate or archive a Software Bill of Materials (SBOM) for deployed container images.",
+      "remediation": "Generate CycloneDX or SPDX SBOMs during CI builds, sign and store them with release artifacts, and monitor them continuously against new advisories.",
+      "split": "train"
+    },
+    {
+      "id": "app2_041",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "audit_logging",
+      "text": "Service lacks structured security audit logging for privileged role changes, MFA resets, and failed administrative logins.",
+      "remediation": "Emit structured JSON audit events containing timestamp, actor ID, action, target, source IP, and outcome (never secrets or PII) to a tamper-evident SIEM.",
+      "split": "train"
+    },
+    {
+      "id": "app2_042",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "audit_logging",
+      "text": "Application logs omit request correlation IDs and UTC timestamps, hindering forensic timeline reconstruction after incidents.",
+      "remediation": "Standardize structured logging with ISO-8601 UTC timestamps, service version, and propagated trace/request correlation IDs across all services.",
+      "split": "train"
+    },
+    {
+      "id": "app2_043",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "crypto_hygiene",
+      "text": "Symmetric HMAC signature verification uses standard string equality (==) instead of a constant-time comparison helper.",
+      "remediation": "Replace direct equality comparisons on MACs, tokens, and API keys with hmac.compare_digest or language-equivalent constant-time primitives.",
+      "split": "train"
+    },
+    {
+      "id": "app2_044",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "crypto_hygiene",
+      "text": "RSA key generation helper creates 1024-bit key pairs for internal token signing instead of modern key sizes.",
+      "remediation": "Upgrade asymmetric signing keys to at least RSA-3072 or elliptic-curve Ed25519/P-256 and plan automated rotation intervals.",
+      "split": "train"
+    },
+    {
+      "id": "app2_045",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "crypto_hygiene",
+      "text": "TLS configuration file permits TLS 1.0 and TLS 1.1 fallback protocols on an internal gRPC service listener.",
+      "remediation": "Restrict minimum protocol version to TLS 1.2 (prefer TLS 1.3) and disable legacy weak cipher suites across all listeners.",
+      "split": "train"
+    },
+    {
+      "id": "app2_046",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "session_security",
+      "text": "Session cookie HMAC secret is shared across development, staging, and production environments in deployment templates.",
+      "remediation": "Provision unique, independently rotated secrets per environment with strict IAM isolation so non-production exposure cannot impact production.",
+      "split": "train"
+    },
+    {
+      "id": "app2_047",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "input_validation",
+      "text": "JSON API deserializes request bodies without enforcing maximum field lengths, array bounds, or strict schema types.",
+      "remediation": "Validate all incoming payloads against explicit schemas (Pydantic/JSON Schema) enforcing type, format, length, and unknown-field rejection.",
+      "split": "train"
+    },
+    {
+      "id": "app2_048",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "input_validation",
+      "text": "CSV export utility writes user-supplied strings directly to spreadsheet cells without neutralizing leading formula characters.",
+      "remediation": "Sanitize untrusted cell values starting with =, +, -, @, tab, or carriage return by prefixing a safe delimiter or offering strict raw text formatting.",
+      "split": "train"
+    },
+    {
+      "id": "app2_049",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "file_permissions",
+      "text": "Background worker creates temporary export files in /tmp with default permissive umask (0644) containing user report data.",
+      "remediation": "Create temp files via secure APIs (tempfile.NamedTemporaryFile) in private directories with mode 0600 and delete them immediately after use.",
+      "split": "train"
+    },
+    {
+      "id": "app2_050",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "cicd_security",
+      "text": "CI workflows reference third-party GitHub Actions by mutable major version tags (e.g. @v3) instead of immutable commit SHAs.",
+      "remediation": "Pin all external CI actions to full 40-character commit SHAs and use automated dependency update tooling to review upgrades safely.",
+      "split": "train"
+    },
+    {
+      "id": "app2_051",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "container_hardening",
+      "text": "Application Dockerfile runs the Python service process as root inside the production container image.",
+      "remediation": "Create a dedicated unprivileged user/group in the Dockerfile, set appropriate file ownership, and run with a read-only root filesystem where possible.",
+      "split": "train"
+    },
+    {
+      "id": "app2_052",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "container_hardening",
+      "text": "Production container image uses a full OS base image containing compilers, curl, and package managers unused at runtime.",
+      "remediation": "Adopt multi-stage builds and minimal distroless or slim runtime base images to reduce attack surface and image vulnerability counts.",
+      "split": "train"
+    },
+    {
+      "id": "app2_053",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "error_handling",
+      "text": "Catch-all exception handlers silently swallow database integrity errors and return HTTP 200 success responses to callers.",
+      "remediation": "Handle errors explicitly, log structured diagnostic context internally, and return accurate HTTP 4xx/5xx status codes with safe generic messages.",
+      "split": "train"
+    },
+    {
+      "id": "app2_054",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "secrets_management",
+      "text": "Long-lived static IAM access keys used by a batch job have not been rotated in over 400 days.",
+      "remediation": "Migrate batch workloads to temporary federated credentials or enforce automated secret rotation every 90 days with alerting for stale keys.",
+      "split": "train"
+    },
+    {
+      "id": "app2_055",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "code_quality_security",
+      "text": "Payment service uses Python assert statements to enforce authorization and positive-amount invariants in production code.",
+      "remediation": "Replace security-critical assert statements (which are stripped under python -O) with explicit conditional checks raising authorization or validation errors.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_056",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "dependency_security",
+      "text": "Third-party npm packages are installed with lifecycle postinstall scripts enabled during unisolated CI builds.",
+      "remediation": "Disable lifecycle scripts by default in CI (npm ci --ignore-scripts) and explicitly allowlist only audited packages requiring native compilation.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_057",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "subprocess_defense",
+      "text": "Scheduled backup script invokes tar and gzip without absolute executable paths, relying on an inherited mutable PATH.",
+      "remediation": "Invoke system binaries using explicit absolute paths or prefer native standard-library archiving modules (such as tarfile/zipfile) with safe filtering.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_058",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "medium",
+      "category": "regex_safety",
+      "text": "Input validator compiles a nested-quantifier regular expression applied directly to unbounded user-submitted text fields.",
+      "remediation": "Rewrite regular expressions to eliminate catastrophic backtracking, enforce strict input length caps, and consider linear-time regex engines (re2).",
+      "split": "eval"
+    },
+    {
+      "id": "app2_059",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "code_hygiene",
+      "text": "Deprecated hashlib import and legacy SHA-1 checksum helper remain in an unused utility module in the repository.",
+      "remediation": "Remove dead cryptographic helper code so developers do not inadvertently reuse weak algorithms in future features.",
+      "split": "train"
+    },
+    {
+      "id": "app2_060",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "code_hygiene",
+      "text": "TODO comments referencing temporary authentication bypass flags from local testing remain in production controller files.",
+      "remediation": "Audit and remove obsolete debug/bypass comments and ensure temporary feature flags cannot be accidentally enabled in production.",
+      "split": "train"
+    },
+    {
+      "id": "app2_061",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "dependency_security",
+      "text": "Development-only linting and testing packages are listed inside main runtime dependencies rather than dev dependency groups.",
+      "remediation": "Separate dev/test dependencies from production runtime installs to shrink shipped artifact size and avoid unnecessary runtime CVE noise.",
+      "split": "train"
+    },
+    {
+      "id": "app2_062",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "dependency_security",
+      "text": "Internal Python package metadata omits an explicit upper/lower Python version constraint for supported runtime releases.",
+      "remediation": "Declare requires-python to match tested, security-supported Python releases and enforce runtime upgrades before EOL dates.",
+      "split": "train"
+    },
+    {
+      "id": "app2_063",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "audit_logging",
+      "text": "Application logs use inconsistent free-text message formatting across modules rather than a unified JSON log schema.",
+      "remediation": "Adopt a standardized structured logging library across all packages to improve SIEM parsing, alerting accuracy, and incident triage.",
+      "split": "train"
+    },
+    {
+      "id": "app2_064",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "audit_logging",
+      "text": "Log rotation policy is missing for local fallback log files, which could gradually consume disk space on long-lived hosts.",
+      "remediation": "Configure centralized log shipping with bounded local disk rotation and retention policies aligned with compliance requirements.",
+      "split": "train"
+    },
+    {
+      "id": "app2_065",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "container_hardening",
+      "text": "Dockerfile omits an explicit HEALTHCHECK instruction to assist orchestrators in detecting unresponsive application processes.",
+      "remediation": "Add a lightweight HEALTHCHECK hitting a non-sensitive readiness endpoint so orchestrators safely restart unhealthy containers.",
+      "split": "train"
+    },
+    {
+      "id": "app2_066",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "container_hardening",
+      "text": "Docker build context lacks a .dockerignore file, copying local virtualenvs, IDE folders, and test fixtures into build layers.",
+      "remediation": "Add a restrictive .dockerignore excluding .git, .env, local caches, tests, and documentation to prevent accidental artifact leakage.",
+      "split": "train"
+    },
+    {
+      "id": "app2_067",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "cicd_security",
+      "text": "Repository lacks automated Dependabot or Renovate configuration for proactive notification of outdated dependencies.",
+      "remediation": "Enable automated dependency update pull requests paired with CI test, SAST, and SCA gates to keep libraries current.",
+      "split": "train"
+    },
+    {
+      "id": "app2_068",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "documentation_security",
+      "text": "Repository lacks a SECURITY.md policy describing supported versions and private vulnerability reporting channels.",
+      "remediation": "Publish SECURITY.md with clear disclosure instructions, response SLAs, and supported release branches.",
+      "split": "train"
+    },
+    {
+      "id": "app2_069",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "code_hygiene",
+      "text": "Module imports unused subprocess and tempfile libraries in a data formatting script that performs no OS interactions.",
+      "remediation": "Remove unused sensitive module imports to reduce static analysis noise and maintain clean least-privilege code boundaries.",
+      "split": "train"
+    },
+    {
+      "id": "app2_070",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "secrets_management",
+      "text": "Local development .env.example template uses realistic-looking placeholder tokens that trigger false positives in secret scanners.",
+      "remediation": "Replace realistic placeholders in .env.example with obvious synthetic markers like '<YOUR_API_KEY_HERE>' to keep scanner signal crisp.",
+      "split": "train"
+    },
+    {
+      "id": "app2_071",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "input_validation",
+      "text": "CLI utility omits explicit encoding='utf-8' when opening text configuration files, relying on platform locale defaults.",
+      "remediation": "Specify encoding='utf-8' explicitly when reading or writing text files to prevent locale-dependent parsing inconsistencies.",
+      "split": "train"
+    },
+    {
+      "id": "app2_072",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "crypto_hygiene",
+      "text": "Key derivation configuration uses bcrypt cost factor 8, slightly below current recommended baseline for interactive logins.",
+      "remediation": "Increase bcrypt work factor to 12+ (or migrate to Argon2id) after benchmarking acceptable login latency on target hardware.",
+      "split": "train"
+    },
+    {
+      "id": "app2_073",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "code_hygiene",
+      "text": "Service startup banner prints internal build path and git commit metadata to stdout on standard boot.",
+      "remediation": "Limit verbose build diagnostics to authenticated internal health endpoints or debug-level logs with appropriate access controls.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_074",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "container_hardening",
+      "text": "Container image labels omit OCI source repository and revision metadata needed for rapid artifact-to-commit traceability.",
+      "remediation": "Populate org.opencontainers.image.source and revision labels during CI builds to streamline incident response and vulnerability tracking.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_075",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "cicd_security",
+      "text": "Branch protection rules permit direct pushes to release documentation tags without requiring signed commits.",
+      "remediation": "Enable signed commits and tag protection rules for release tags so artifact provenance remains cryptographically verifiable.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_076",
+      "domain": "appsec",
+      "label": "finding",
+      "severity": "low",
+      "category": "dependency_security",
+      "text": "Pinned dependency lockfile has not been reviewed for newly archived or unmaintained transitive libraries in over 18 months.",
+      "remediation": "Perform periodic dependency hygiene reviews to replace abandoned upstream packages with actively maintained alternatives.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_077",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "sql_injection_defense",
+      "text": "All database repository methods execute parameterized SQL queries using bound placeholders with zero string concatenation.",
+      "remediation": "Maintain parameterized query patterns and verify via SAST rules during pull request reviews.",
+      "split": "train"
+    },
+    {
+      "id": "app2_078",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "sql_injection_defense",
+      "text": "Analytics reporting service connects using a dedicated read-only database account and typed ORM filter builders only.",
+      "remediation": "Continue enforcing least-privilege database roles and periodic permission audits.",
+      "split": "train"
+    },
+    {
+      "id": "app2_079",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "command_injection_defense",
+      "text": "Document conversion helper invokes subprocess.run with shell=False, an explicit argument list, and strict timeout bounds.",
+      "remediation": "Retain list-based subprocess invocation and validate all external arguments against tight allowlists.",
+      "split": "train"
+    },
+    {
+      "id": "app2_080",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "deserialization_defense",
+      "text": "Queue worker exchanges task payloads strictly as UTF-8 JSON validated through Pydantic schemas with unknown fields forbidden.",
+      "remediation": "Keep safe schema-validated serialization and avoid introducing binary object loaders.",
+      "split": "train"
+    },
+    {
+      "id": "app2_081",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "deserialization_defense",
+      "text": "Configuration loader exclusively uses yaml.safe_load followed by JSON Schema validation before applying application settings.",
+      "remediation": "Maintain safe loader usage and keep schema definitions under version control.",
+      "split": "train"
+    },
+    {
+      "id": "app2_082",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "secrets_management",
+      "text": "Service retrieves all database and signing credentials dynamically from a managed secrets vault using short-lived workload identity.",
+      "remediation": "Continue automated secret rotation and pre-commit secret scanning in CI.",
+      "split": "train"
+    },
+    {
+      "id": "app2_083",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "secrets_management",
+      "text": "Repository history and CI logs pass automated secret scanning with zero committed tokens or plaintext credentials.",
+      "remediation": "Keep automated secret scanning enabled across branches and pull requests.",
+      "split": "train"
+    },
+    {
+      "id": "app2_084",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "jwt_security",
+      "text": "API gateway verifies JWTs using pinned RS256 public keys from JWKS, rejecting 'none' and validating iss, aud, and exp claims.",
+      "remediation": "Continue periodic JWKS key rotation and strict claim verification.",
+      "split": "train"
+    },
+    {
+      "id": "app2_085",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "crypto_hygiene",
+      "text": "User passwords are stored exclusively as Argon2id hashes with unique salts and memory-hard parameters verified in unit tests.",
+      "remediation": "Periodically review Argon2id parameters against current hardware benchmarks and OWASP guidance.",
+      "split": "train"
+    },
+    {
+      "id": "app2_086",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "crypto_hygiene",
+      "text": "Sensitive fields at rest are encrypted using AES-256-GCM with unique random 96-bit nonces and KMS-managed envelope encryption.",
+      "remediation": "Maintain envelope encryption, key rotation schedules, and authenticated encryption defaults.",
+      "split": "train"
+    },
+    {
+      "id": "app2_087",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "crypto_hygiene",
+      "text": "Application generates all session identifiers, reset tokens, and CSRF nonces using Python's secrets module (CSPRNG).",
+      "remediation": "Keep cryptographic token generation centralized in audited utility functions.",
+      "split": "train"
+    },
+    {
+      "id": "app2_088",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "dependency_security",
+      "text": "All Python runtime dependencies are hash-pinned in a lockfile and CI generates a signed CycloneDX SBOM on every release.",
+      "remediation": "Continue archiving SBOMs per release and monitoring against new vulnerability advisories.",
+      "split": "train"
+    },
+    {
+      "id": "app2_089",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "dependency_security",
+      "text": "Automated SCA scan reports zero unpatched critical or high vulnerabilities across direct and transitive production dependencies.",
+      "remediation": "Maintain continuous SCA scanning and scheduled dependency update reviews.",
+      "split": "train"
+    },
+    {
+      "id": "app2_090",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "debug_mode",
+      "text": "Production ASGI service runs with debug mode explicitly disabled, generic error handlers, and startup validation checks.",
+      "remediation": "Keep environment-specific configuration assertions in deployment pipelines.",
+      "split": "train"
+    },
+    {
+      "id": "app2_091",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "audit_logging",
+      "text": "Structured JSON audit logger captures auth and privilege events with UTC timestamps while automatically redacting secrets and PII.",
+      "remediation": "Periodically verify log redaction rules when adding new request headers or payload fields.",
+      "split": "train"
+    },
+    {
+      "id": "app2_092",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "path_traversal_defense",
+      "text": "File download handler resolves canonical paths, verifies containment within the storage root, and serves objects by opaque UUID.",
+      "remediation": "Maintain strict path canonicalization and avoid exposing raw filesystem paths.",
+      "split": "train"
+    },
+    {
+      "id": "app2_093",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "xml_security",
+      "text": "Inbound XML document parser uses defusedxml with DTD processing, external entities, and entity expansion disabled.",
+      "remediation": "Continue restricting XML parser features and prefer JSON for new integrations.",
+      "split": "train"
+    },
+    {
+      "id": "app2_094",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "race_condition_defense",
+      "text": "Financial ledger updates execute inside serializable database transactions with idempotency keys and row-level locking.",
+      "remediation": "Preserve transactional integrity and regression tests covering concurrent requests.",
+      "split": "train"
+    },
+    {
+      "id": "app2_095",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "cicd_security",
+      "text": "CI/CD workflows use explicit read-only default permissions, SHA-pinned actions, and OIDC short-lived cloud credentials.",
+      "remediation": "Continue auditing workflow permissions and action pins on repository changes.",
+      "split": "train"
+    },
+    {
+      "id": "app2_096",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "container_hardening",
+      "text": "Production container builds use multi-stage distroless images, run as a non-root UID, and mount a read-only root filesystem.",
+      "remediation": "Maintain minimal base images and routine container image scanning in CI.",
+      "split": "train"
+    },
+    {
+      "id": "app2_097",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "memory_safety",
+      "text": "Memory-critical parser component is implemented in safe Rust with bounds checks enabled and automated fuzzing in CI.",
+      "remediation": "Continue running nightly fuzz tests and tracking compiler security updates.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_098",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "output_encoding",
+      "text": "Template rendering layer enforces automatic contextual HTML escaping globally and restricts raw markup helpers via linter rules.",
+      "remediation": "Keep auto-escaping enabled and require security review for any explicit unescaped rendering.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_099",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "sast_sca_gates",
+      "text": "Pull request checks enforce required SAST, SCA, secret scanning, and unit test gates before any merge to the default branch.",
+      "remediation": "Periodically tune SAST rules to preserve high signal and low false-positive rates.",
+      "split": "eval"
+    },
+    {
+      "id": "app2_100",
+      "domain": "appsec",
+      "label": "benign",
+      "severity": "info",
+      "category": "code_hygiene",
+      "text": "Security-sensitive invariant checks use explicit validation exceptions rather than assert statements, ensuring enforcement under optimization.",
+      "remediation": "Maintain explicit runtime validation and review security controls in code review checklists.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_001",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "access_control",
+      "text": "REST API endpoint /api/invoices/{id} fetches invoice records solely by numeric ID without verifying caller ownership or tenant scope.",
+      "remediation": "Enforce server-side object-level authorization (BOLA/IDOR defense) checking the authenticated user/tenant ID on every data access query.",
+      "split": "train"
+    },
+    {
+      "id": "web2_002",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "access_control",
+      "text": "Admin user-management API routes rely only on hidden frontend navigation links without verifying server-side administrator roles.",
+      "remediation": "Implement deny-by-default server-side role-based authorization middleware on all administrative endpoints.",
+      "split": "train"
+    },
+    {
+      "id": "web2_003",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "access_control",
+      "text": "Bulk export endpoint accepts an organization_id field in the JSON body and returns records across tenants without verifying membership.",
+      "remediation": "Derive organization and tenant identifiers exclusively from the verified server-side session token and reject mismatched request parameters.",
+      "split": "train"
+    },
+    {
+      "id": "web2_004",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "ssrf_defense",
+      "text": "Link preview endpoint fetches arbitrary user-submitted HTTP/HTTPS URLs from the backend without blocking private or link-local IP ranges.",
+      "remediation": "Enforce an allowlist of permitted HTTPS domains, resolve DNS prior to connecting, and block loopback, RFC1918, and cloud metadata IP ranges.",
+      "split": "train"
+    },
+    {
+      "id": "web2_005",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "ssrf_defense",
+      "text": "PDF report generator renders HTML containing external image URLs fetched by a headless browser with unrestricted internal VPC egress.",
+      "remediation": "Disable outbound network access for PDF renderers by default, allowlist required asset origins, and enforce network egress firewall policies.",
+      "split": "train"
+    },
+    {
+      "id": "web2_006",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "xss_defense",
+      "text": "Comment viewer injects user-supplied markup directly into the DOM via innerHTML without contextual encoding or sanitization.",
+      "remediation": "Use safe text rendering APIs (textContent) or sanitize rich HTML through a strict allowlist sanitizer (e.g. DOMPurify) paired with a strong CSP.",
+      "split": "train"
+    },
+    {
+      "id": "web2_007",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "xss_defense",
+      "text": "Single-page app constructs dynamic anchor href attributes directly from query parameters without validating the URL scheme.",
+      "remediation": "Validate URLs against an explicit allowlist of safe schemes (https:, http:, mailto:) and block javascript: or data: URIs before rendering.",
+      "split": "train"
+    },
+    {
+      "id": "web2_008",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "authentication",
+      "text": "Multi-factor authentication verification endpoint accepts a client-supplied JSON flag 'mfa_verified: true' to complete login.",
+      "remediation": "Track authentication and MFA state strictly server-side inside the session store and never trust client-asserted verification flags.",
+      "split": "train"
+    },
+    {
+      "id": "web2_009",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "authentication",
+      "text": "Passwordless magic-link endpoint accepts predictable sequential tokens that never expire and can be reused indefinitely.",
+      "remediation": "Generate cryptographically random single-use tokens stored as hashes with short TTLs (10-15 minutes) and invalidate immediately upon use.",
+      "split": "train"
+    },
+    {
+      "id": "web2_010",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "file_upload_defense",
+      "text": "Document upload API saves user files with original filenames and extensions inside a publicly served web root directory.",
+      "remediation": "Validate file type by magic bytes, rename uploads to random UUIDs, store outside the web root or in non-executable object storage, and serve with Content-Disposition: attachment.",
+      "split": "train"
+    },
+    {
+      "id": "web2_011",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "cors_policy",
+      "text": "Production API mirrors any incoming Origin header in Access-Control-Allow-Origin alongside Access-Control-Allow-Credentials: true.",
+      "remediation": "Replace dynamic Origin reflection with an explicit allowlist of exact trusted HTTPS origins and never combine wildcard/reflected origins with credentials.",
+      "split": "train"
+    },
+    {
+      "id": "web2_012",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "oauth_security",
+      "text": "OAuth2 authorization code callback omits state parameter validation, allowing cross-site login binding on the web client.",
+      "remediation": "Generate a unique cryptographic state nonce per flow, store it in the user's session, and verify an exact match on the OAuth callback.",
+      "split": "train"
+    },
+    {
+      "id": "web2_013",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "oauth_security",
+      "text": "Public SPA OAuth2 client uses the legacy implicit flow returning bearer access tokens in the URL fragment without PKCE.",
+      "remediation": "Migrate public clients to the Authorization Code flow with mandatory PKCE (S256 code challenge) and short-lived tokens.",
+      "split": "train"
+    },
+    {
+      "id": "web2_014",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "sensitive_data_exposure",
+      "text": "Misconfigured reverse proxy serves backup archive files (.sql, .tar.gz) and environment config files from the public web root.",
+      "remediation": "Block dotfiles and backup extensions at the proxy, remove sensitive artifacts from web roots immediately, and rotate any exposed credentials.",
+      "split": "train"
+    },
+    {
+      "id": "web2_015",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "graphql_security",
+      "text": "Production GraphQL endpoint exposes administrative mutations without field-level authorization resolvers, relying only on UI gating.",
+      "remediation": "Enforce centralized authorization checks inside every GraphQL resolver or directive, defaulting to deny unless caller permissions match.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_016",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "open_redirect_defense",
+      "text": "OAuth logout handler redirects callers to any URL provided in the next query parameter, including external origins and non-HTTP schemes.",
+      "remediation": "Restrict redirect targets to relative application paths or an explicit allowlist of trusted HTTPS domains, rejecting unexpected schemes.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_017",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "access_control",
+      "text": "User profile PATCH endpoint binds raw JSON payload keys directly into the ORM model, allowing clients to modify role and is_admin fields.",
+      "remediation": "Use explicit DTO/schema allowlists (mass-assignment defense) so clients can only update permitted user-editable fields.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_018",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "critical",
+      "category": "cookie_security",
+      "text": "Cross-subdomain wildcard session cookie stores raw unencrypted user role and email JSON without server-side signature or verification.",
+      "remediation": "Store opaque random session IDs in cookies referencing server-side state, or use authenticated, signed tokens scoped strictly to the exact host.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_019",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "csp_headers",
+      "text": "Web application sets a Content-Security-Policy containing 'unsafe-inline' and 'unsafe-eval' in script-src without nonces or hashes.",
+      "remediation": "Remove 'unsafe-inline' and 'unsafe-eval' from script-src and adopt per-request cryptographic nonces or SHA-256 hashes with 'strict-dynamic'.",
+      "split": "train"
+    },
+    {
+      "id": "web2_020",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "csp_headers",
+      "text": "Customer portal serves HTML pages with no Content-Security-Policy header configured at the application or CDN layer.",
+      "remediation": "Deploy a baseline strict CSP (default-src 'self', object-src 'none', base-uri 'self', frame-ancestors 'none') starting in Report-Only then enforcing.",
+      "split": "train"
+    },
+    {
+      "id": "web2_021",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "hsts_headers",
+      "text": "HTTPS site omits Strict-Transport-Security entirely, allowing initial browser requests to start over unencrypted HTTP.",
+      "remediation": "Enable HSTS with max-age=31536000; includeSubDomains (and preload once all subdomains support HTTPS) and issue 301 redirects from HTTP to HTTPS.",
+      "split": "train"
+    },
+    {
+      "id": "web2_022",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "cookie_security",
+      "text": "Session cookie is issued without the HttpOnly flag, allowing frontend scripts to read the session token via document.cookie.",
+      "remediation": "Set HttpOnly on all session and authentication cookies to prevent client-side script access.",
+      "split": "train"
+    },
+    {
+      "id": "web2_023",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "cookie_security",
+      "text": "Authentication cookie lacks the Secure attribute, permitting browsers to transmit it over accidental plaintext HTTP requests.",
+      "remediation": "Set the Secure flag on every authenticated cookie and enforce HTTPS-only transport across the application.",
+      "split": "train"
+    },
+    {
+      "id": "web2_024",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "cookie_security",
+      "text": "Session cookie omits the SameSite attribute while the application hosts state-changing POST form handlers.",
+      "remediation": "Configure SameSite=Lax (or SameSite=Strict for sensitive apps) alongside explicit server-side CSRF tokens on state-changing requests.",
+      "split": "train"
+    },
+    {
+      "id": "web2_025",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "csrf_defense",
+      "text": "Account settings and API key creation endpoints accept state-changing POST requests without validating anti-CSRF tokens.",
+      "remediation": "Require synchronized server-side anti-CSRF tokens (or custom header checks for JSON APIs) and enforce SameSite cookie attributes.",
+      "split": "train"
+    },
+    {
+      "id": "web2_026",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "cors_policy",
+      "text": "API gateway returns Access-Control-Allow-Origin: * on authenticated endpoints serving user-specific JSON payloads.",
+      "remediation": "Remove wildcard CORS origins from authenticated APIs and explicitly allowlist only trusted frontend origins with strict method and header controls.",
+      "split": "train"
+    },
+    {
+      "id": "web2_027",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "rate_limiting",
+      "text": "Password reset and SMS OTP verification routes impose no rate limiting, retry caps, or exponential backoff.",
+      "remediation": "Implement per-IP, per-account, and per-device rate limiting with lockout/backoff policies and alert on anomalous verification spikes.",
+      "split": "train"
+    },
+    {
+      "id": "web2_028",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "rate_limiting",
+      "text": "Public login endpoint allows unlimited concurrent authentication attempts per account without throttling or bot-defense controls.",
+      "remediation": "Enforce sliding-window rate limits, progressive delays, and optional CAPTCHA or MFA step-up after repeated failed sign-in attempts.",
+      "split": "train"
+    },
+    {
+      "id": "web2_029",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "graphql_security",
+      "text": "Production GraphQL API leaves schema introspection enabled publicly, exposing internal types, deprecated fields, and mutation names.",
+      "remediation": "Disable GraphQL introspection in production environments and restrict schema visibility to authenticated internal development tooling.",
+      "split": "train"
+    },
+    {
+      "id": "web2_030",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "graphql_security",
+      "text": "GraphQL gateway allows deeply nested queries and unbounded aliases with no depth or query-complexity limits.",
+      "remediation": "Enforce maximum query depth, complexity scoring, pagination caps, and persisted-query allowlists on public GraphQL endpoints.",
+      "split": "train"
+    },
+    {
+      "id": "web2_031",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "open_redirect_defense",
+      "text": "Passwordless sign-in redirect parameter checks only that the destination starts with the site name string rather than parsing hostnames.",
+      "remediation": "Parse redirect URLs with a strict URL parser, require exact hostname matching against an allowlist or strictly relative paths starting with a single '/'.",
+      "split": "train"
+    },
+    {
+      "id": "web2_032",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "ssrf_defense",
+      "text": "Webhook delivery service validates user callback URLs at registration time only without re-validating resolved IPs at request time.",
+      "remediation": "Resolve and validate target IPs immediately before opening the socket (preventing DNS rebinding) and route egress through a restricted proxy.",
+      "split": "train"
+    },
+    {
+      "id": "web2_033",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "session_management",
+      "text": "Application retains the same pre-authentication session cookie ID after successful login instead of regenerating it.",
+      "remediation": "Rotate/regenerate the session identifier immediately upon authentication and privilege elevation to mitigate session fixation.",
+      "split": "train"
+    },
+    {
+      "id": "web2_034",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "error_sanitization",
+      "text": "API error responses return full framework stack traces, SQL snippets, and internal container file paths when requests fail.",
+      "remediation": "Disable verbose error output in production, return generic correlation-ID-tagged JSON errors, and log full diagnostics internally.",
+      "split": "train"
+    },
+    {
+      "id": "web2_035",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "oauth_security",
+      "text": "OAuth2 redirect_uri validation uses loose substring matching rather than exact string equality against registered client URIs.",
+      "remediation": "Require exact byte-for-byte redirect_uri matching against pre-registered HTTPS callback URIs in the authorization server configuration.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_036",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "tls_transport",
+      "text": "Production web listener accepts plain HTTP traffic for login pages and API routes without redirecting to HTTPS.",
+      "remediation": "Terminate TLS 1.2/1.3 at the edge, issue 301 permanent redirects from HTTP to HTTPS, and enable HSTS with long max-age.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_037",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "api_authorization",
+      "text": "API gateway validates JWT presence only and forwards internal tenant headers without verifying the user owns the requested resource.",
+      "remediation": "Propagate verified subject identity downstream and enforce fine-grained authorization checks inside every resource service.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_038",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "high",
+      "category": "sri_integrity",
+      "text": "Payment checkout page loads third-party JavaScript libraries from a public CDN without Subresource Integrity (SRI) attributes.",
+      "remediation": "Self-host critical payment scripts when possible or pin external CDN assets to exact versions with SHA-384 integrity and crossorigin attributes.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_039",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "clickjacking_defense",
+      "text": "Authenticated account billing pages omit both X-Frame-Options and CSP frame-ancestors directives.",
+      "remediation": "Set CSP frame-ancestors 'none' (or exact trusted parent origins) along with X-Frame-Options: DENY for legacy browser compatibility.",
+      "split": "train"
+    },
+    {
+      "id": "web2_040",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "mime_sniffing_defense",
+      "text": "Static and dynamic HTTP responses omit the X-Content-Type-Options: nosniff header.",
+      "remediation": "Send X-Content-Type-Options: nosniff consistently on all HTTP responses and specify accurate Content-Type headers.",
+      "split": "train"
+    },
+    {
+      "id": "web2_041",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "referrer_policy",
+      "text": "Web portal lacks a Referrer-Policy header, allowing full path and query parameters to be sent in outbound Referer headers.",
+      "remediation": "Configure Referrer-Policy: strict-origin-when-cross-origin (or no-referrer on sensitive token/reset pages).",
+      "split": "train"
+    },
+    {
+      "id": "web2_042",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "hsts_headers",
+      "text": "Strict-Transport-Security header uses a short max-age of 300 seconds and omits the includeSubDomains directive.",
+      "remediation": "Increase HSTS max-age to at least 31536000 seconds (1 year) and add includeSubDomains once subdomain TLS coverage is confirmed.",
+      "split": "train"
+    },
+    {
+      "id": "web2_043",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "cache_control",
+      "text": "Authenticated user profile and invoice JSON endpoints omit Cache-Control: no-store headers.",
+      "remediation": "Return Cache-Control: no-store, private and Vary: Authorization/Cookie headers on all authenticated or sensitive API responses.",
+      "split": "train"
+    },
+    {
+      "id": "web2_044",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "cache_control",
+      "text": "CDN edge rule caches responses from /api/v1/account/* paths without keying on authenticated session state.",
+      "remediation": "Bypass shared CDN caching for personalized/authenticated API routes and enforce Cache-Control: private, no-store from the origin.",
+      "split": "train"
+    },
+    {
+      "id": "web2_045",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "session_management",
+      "text": "Authenticated sessions remain active for 14 days with no idle timeout or absolute session lifetime cap.",
+      "remediation": "Configure appropriate idle timeouts (e.g. 15-30 minutes for sensitive portals) and absolute session expiry with server-side invalidation.",
+      "split": "train"
+    },
+    {
+      "id": "web2_046",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "session_management",
+      "text": "User password change workflow does not revoke other active sessions or refresh tokens across devices.",
+      "remediation": "Invalidate all existing sessions and refresh tokens upon password change, MFA update, or account recovery.",
+      "split": "train"
+    },
+    {
+      "id": "web2_047",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "user_enumeration",
+      "text": "Password reset endpoint returns HTTP 404 'Account not found' for unknown emails and HTTP 200 for registered accounts.",
+      "remediation": "Return a uniform generic message and consistent response timing regardless of whether the submitted email exists.",
+      "split": "train"
+    },
+    {
+      "id": "web2_048",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "api_rate_limiting",
+      "text": "Search and export REST endpoints allow unbounded page_size values and lack per-user request quotas.",
+      "remediation": "Enforce strict maximum page sizes, cursor pagination, request timeouts, and per-user rate limits on expensive API endpoints.",
+      "split": "train"
+    },
+    {
+      "id": "web2_049",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "directory_listing",
+      "text": "Reverse proxy enables autoindex directory listing on the public /uploads/ path serving customer-submitted documents.",
+      "remediation": "Disable directory listing (autoindex off) globally and require authenticated download handlers for user files.",
+      "split": "train"
+    },
+    {
+      "id": "web2_050",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "cors_policy",
+      "text": "CORS preflight configuration sets Access-Control-Allow-Max-Age to 0 and allows overly broad custom headers and HTTP methods.",
+      "remediation": "Allowlist only necessary HTTP methods and request headers and configure a reasonable preflight cache duration.",
+      "split": "train"
+    },
+    {
+      "id": "web2_051",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "sri_integrity",
+      "text": "Marketing and documentation pages include external analytics and icon CDN scripts without SHA-384 integrity attributes.",
+      "remediation": "Add SRI integrity and crossorigin='anonymous' attributes to immutable third-party script and stylesheet tags, or self-host them.",
+      "split": "train"
+    },
+    {
+      "id": "web2_052",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "csp_headers",
+      "text": "Content-Security-Policy includes frame-ancestors * and overly permissive wildcard https: sources in img-src and connect-src.",
+      "remediation": "Narrow CSP directives to explicit trusted origins and remove unnecessary wildcards to reduce unintended data egress paths.",
+      "split": "train"
+    },
+    {
+      "id": "web2_053",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "file_upload_defense",
+      "text": "Avatar upload handler trusts the client-provided Content-Type header alone without verifying file magic bytes or max file size.",
+      "remediation": "Validate actual file signatures (magic bytes), enforce strict maximum byte sizes, and re-encode uploaded images to strip embedded metadata.",
+      "split": "train"
+    },
+    {
+      "id": "web2_054",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "cookie_security",
+      "text": "Non-essential session cookies use Domain=.example.com when only app.example.com requires access.",
+      "remediation": "Use host-only cookies (omitting Domain) with the __Host- prefix where feasible to minimize cross-subdomain cookie exposure.",
+      "split": "train"
+    },
+    {
+      "id": "web2_055",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "graphql_security",
+      "text": "GraphQL API allows unlimited batch operations in a single HTTP request array, amplifying backend database load.",
+      "remediation": "Cap maximum operations per batched GraphQL request and apply cost-based rate limiting per client token.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_056",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "http_security",
+      "text": "API accepts form-encoded content types on endpoints documented as JSON-only, bypassing expected Content-Type checks.",
+      "remediation": "Enforce strict Content-Type: application/json validation and reject unexpected MIME types with HTTP 415 Unsupported Media Type.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_057",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "cache_control",
+      "text": "Password-reset confirmation pages omit Cache-Control: no-store, allowing sensitive tokens in browser history caches.",
+      "remediation": "Serve token-bearing pages with Cache-Control: no-store, Referrer-Policy: no-referrer, and strip tokens from URLs promptly via POST/redirect.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_058",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "medium",
+      "category": "error_sanitization",
+      "text": "GraphQL production error formatter includes exception extension details exposing internal resolver class names.",
+      "remediation": "Mask unexpected resolver errors behind generic messages with a correlation ID while keeping full traces in server-side logs.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_059",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "permissions_policy",
+      "text": "Web application omits the Permissions-Policy header, leaving unused browser features like camera, microphone, and geolocation unrestricted.",
+      "remediation": "Send a restrictive Permissions-Policy header (e.g. camera=(), microphone=(), geolocation=()) tailored to actual application needs.",
+      "split": "train"
+    },
+    {
+      "id": "web2_060",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "information_disclosure",
+      "text": "Reverse proxy responses disclose exact Nginx and backend runtime versions in Server and X-Powered-By headers.",
+      "remediation": "Suppress version banners (server_tokens off, remove X-Powered-By) at the web server and framework middleware layers.",
+      "split": "train"
+    },
+    {
+      "id": "web2_061",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "security_txt",
+      "text": "Public web domain lacks a /.well-known/security.txt file with vulnerability disclosure contact details.",
+      "remediation": "Publish a standards-compliant /.well-known/security.txt including Contact, Expires, and Policy fields.",
+      "split": "train"
+    },
+    {
+      "id": "web2_062",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "http_methods",
+      "text": "Public static web host responds to HTTP TRACE requests instead of restricting allowed methods to GET, HEAD, and OPTIONS.",
+      "remediation": "Disable unnecessary HTTP methods (TRACE/TRACK) at the reverse proxy and return 405 Method Not Allowed.",
+      "split": "train"
+    },
+    {
+      "id": "web2_063",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "source_maps",
+      "text": "Frontend production build deploys publicly reachable JavaScript .map source map files alongside minified bundles.",
+      "remediation": "Stop serving .map files on public hosts; upload them privately to error-tracking systems if needed for production debugging.",
+      "split": "train"
+    },
+    {
+      "id": "web2_064",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "api_versioning",
+      "text": "Deprecated v1 REST API endpoints remain live without Deprecation or Sunset headers to guide client migration.",
+      "remediation": "Add standard Deprecation and Sunset response headers, monitor residual traffic, and establish a timeline to retire legacy endpoints.",
+      "split": "train"
+    },
+    {
+      "id": "web2_065",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "autocomplete_hygiene",
+      "text": "One-time recovery code and sensitive PIN input fields omit autocomplete='off' or 'one-time-code' attributes.",
+      "remediation": "Apply appropriate autocomplete attributes on sensitive form inputs consistent with usability and browser password manager standards.",
+      "split": "train"
+    },
+    {
+      "id": "web2_066",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "robots_disclosure",
+      "text": "Public robots.txt lists internal administrative route paths and staging endpoint prefixes in Disallow entries.",
+      "remediation": "Remove sensitive internal path names from robots.txt and protect private routes with authentication rather than obscurity.",
+      "split": "train"
+    },
+    {
+      "id": "web2_067",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "cors_policy",
+      "text": "Public read-only CDN asset endpoints return overly broad Access-Control-Allow-Headers including Authorization unnecessarily.",
+      "remediation": "Restrict CORS allowed headers to only what public asset requests genuinely require.",
+      "split": "train"
+    },
+    {
+      "id": "web2_068",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "csp_headers",
+      "text": "Enforced Content-Security-Policy omits a report-to or report-uri directive to alert engineering on unexpected policy violations.",
+      "remediation": "Add a CSP reporting endpoint to monitor policy violations, detect unintended third-party scripts, and maintain policy hygiene.",
+      "split": "train"
+    },
+    {
+      "id": "web2_069",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "cookie_security",
+      "text": "Preference cookie used for theme selection omits the Secure attribute on an HTTPS-only portal.",
+      "remediation": "Add the Secure attribute consistently across all cookies set on HTTPS origins for uniform transport hardening.",
+      "split": "train"
+    },
+    {
+      "id": "web2_070",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "information_disclosure",
+      "text": "Health check endpoint returns detailed dependency minor version numbers publicly without authentication.",
+      "remediation": "Expose only a minimal liveness status ('ok') publicly and require authentication for detailed diagnostic/version health endpoints.",
+      "split": "train"
+    },
+    {
+      "id": "web2_071",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "tls_transport",
+      "text": "HTTPS configuration omits OCSP stapling and HTTP/2 support checks in the edge proxy baseline.",
+      "remediation": "Review edge TLS settings periodically to enable OCSP stapling where supported and maintain modern HTTP/2/HTTP/3 hardening.",
+      "split": "train"
+    },
+    {
+      "id": "web2_072",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "header_hygiene",
+      "text": "Legacy X-XSS-Protection: 1 header is still configured on modern responses without an accompanying Content-Security-Policy.",
+      "remediation": "Remove obsolete X-XSS-Protection headers (or set to 0) and rely on strict Content-Security-Policy and contextual output encoding.",
+      "split": "train"
+    },
+    {
+      "id": "web2_073",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "http_hygiene",
+      "text": "Cross-Origin-Opener-Policy header is absent on authenticated standalone web application windows.",
+      "remediation": "Set Cross-Origin-Opener-Policy: same-origin where compatible with authentication popups to strengthen process isolation.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_074",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "http_hygiene",
+      "text": "Cross-Origin-Resource-Policy header is unset on authenticated user media endpoints.",
+      "remediation": "Configure Cross-Origin-Resource-Policy: same-origin (or same-site) on private media and API assets to reduce cross-origin leakage.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_075",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "security_txt",
+      "text": "Existing /.well-known/security.txt file contains an Expires timestamp that lapsed over six months ago.",
+      "remediation": "Renew the Expires date in security.txt regularly and validate contact addresses are actively monitored.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_076",
+      "domain": "webapp",
+      "label": "finding",
+      "severity": "low",
+      "category": "api_documentation",
+      "text": "Public OpenAPI specification JSON remains hosted on the production root domain even though the API is intended strictly for internal clients.",
+      "remediation": "Restrict Swagger/OpenAPI documentation endpoints to authenticated internal networks or build-time developer portals.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_077",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "hsts_headers",
+      "text": "Edge gateway enforces Strict-Transport-Security with max-age=31536000, includeSubDomains, and preload with automatic HTTP-to-HTTPS 301 redirects.",
+      "remediation": "Maintain HSTS configuration and ensure all new subdomains support TLS before onboarding.",
+      "split": "train"
+    },
+    {
+      "id": "web2_078",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "csp_headers",
+      "text": "HTML responses enforce a strict nonce-based Content-Security-Policy with object-src 'none', base-uri 'self', and no unsafe-inline scripts.",
+      "remediation": "Continue monitoring CSP violation reports and rotating per-request nonces.",
+      "split": "train"
+    },
+    {
+      "id": "web2_079",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "clickjacking_defense",
+      "text": "Portal consistently sets CSP frame-ancestors 'none' paired with X-Frame-Options: DENY across all authenticated routes.",
+      "remediation": "Retain clickjacking protections and verify headers after reverse proxy updates.",
+      "split": "train"
+    },
+    {
+      "id": "web2_080",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "mime_sniffing_defense",
+      "text": "All API and static web responses include X-Content-Type-Options: nosniff and explicit accurate Content-Type values.",
+      "remediation": "Keep nosniff enforced globally at the edge proxy.",
+      "split": "train"
+    },
+    {
+      "id": "web2_081",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "referrer_policy",
+      "text": "Responses uniformly emit Referrer-Policy: strict-origin-when-cross-origin, with no-referrer applied on account recovery flows.",
+      "remediation": "Maintain strict referrer defaults on sensitive routes.",
+      "split": "train"
+    },
+    {
+      "id": "web2_082",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "permissions_policy",
+      "text": "Application sends a restrictive Permissions-Policy header disabling unused camera, microphone, USB, and geolocation APIs.",
+      "remediation": "Update the policy minimally whenever legitimate browser capabilities are introduced.",
+      "split": "train"
+    },
+    {
+      "id": "web2_083",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "cors_policy",
+      "text": "CORS middleware allowlists two exact production HTTPS frontend origins and strictly rejects arbitrary or null origins.",
+      "remediation": "Continue auditing the CORS allowlist as frontend domains change.",
+      "split": "train"
+    },
+    {
+      "id": "web2_084",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "cookie_security",
+      "text": "Session cookies use the __Host- prefix with Secure, HttpOnly, SameSite=Lax attributes and no broad Domain scope.",
+      "remediation": "Preserve strict cookie attributes and test them in automated integration suites.",
+      "split": "train"
+    },
+    {
+      "id": "web2_085",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "csrf_defense",
+      "text": "Every state-changing browser request validates a session-bound anti-CSRF token alongside SameSite=Lax session cookies.",
+      "remediation": "Keep CSRF middleware enabled by default on all cookie-authenticated routes.",
+      "split": "train"
+    },
+    {
+      "id": "web2_086",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "oauth_security",
+      "text": "Web OAuth2 integration enforces Authorization Code flow with PKCE S256, cryptographic state verification, and exact redirect_uri matching.",
+      "remediation": "Continue verifying OAuth flow compliance during identity provider upgrades.",
+      "split": "train"
+    },
+    {
+      "id": "web2_087",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "graphql_security",
+      "text": "Production GraphQL gateway disables introspection, caps query depth and complexity, and enforces per-resolver authorization.",
+      "remediation": "Maintain query cost budgets and monitor resolver latency for anomalies.",
+      "split": "train"
+    },
+    {
+      "id": "web2_088",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "access_control",
+      "text": "REST API controllers enforce server-side object ownership and tenant scoping derived strictly from verified JWT claims.",
+      "remediation": "Keep automated negative authorization tests covering cross-tenant access attempts.",
+      "split": "train"
+    },
+    {
+      "id": "web2_089",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "rate_limiting",
+      "text": "Authentication, password reset, and OTP verification endpoints enforce sliding-window per-IP and per-account throttling.",
+      "remediation": "Periodically tune rate-limit thresholds to balance abuse prevention and availability.",
+      "split": "train"
+    },
+    {
+      "id": "web2_090",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "cache_control",
+      "text": "Authenticated API responses and account pages return Cache-Control: no-store, private preventing shared proxy caching.",
+      "remediation": "Verify cache headers in automated response-header regression checks.",
+      "split": "train"
+    },
+    {
+      "id": "web2_091",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "open_redirect_defense",
+      "text": "Login redirect helper parses destinations and permits only relative internal paths or explicitly allowlisted HTTPS hostnames.",
+      "remediation": "Keep redirect allowlist unit tests covering edge-case URL formats.",
+      "split": "train"
+    },
+    {
+      "id": "web2_092",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "ssrf_defense",
+      "text": "Outbound URL fetcher restricts requests to allowlisted HTTPS hosts and blocks private RFC1918, loopback, and metadata IP ranges.",
+      "remediation": "Maintain egress firewall controls alongside application-level destination checks.",
+      "split": "train"
+    },
+    {
+      "id": "web2_093",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "error_sanitization",
+      "text": "Production error responses return generic messages with correlation IDs while routing full diagnostic stacks strictly to internal logs.",
+      "remediation": "Continue verifying error responses across API exception handlers.",
+      "split": "train"
+    },
+    {
+      "id": "web2_094",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "sri_integrity",
+      "text": "All third-party CDN scripts are pinned to immutable versions with valid SHA-384 Subresource Integrity and crossorigin attributes.",
+      "remediation": "Update SRI hashes automatically when upgrading pinned CDN dependencies.",
+      "split": "train"
+    },
+    {
+      "id": "web2_095",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "security_txt",
+      "text": "Website publishes a current /.well-known/security.txt with active disclosure contacts, PGP reference, and a valid future Expires date.",
+      "remediation": "Set a calendar or CI reminder to refresh the Expires date annually.",
+      "split": "train"
+    },
+    {
+      "id": "web2_096",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "file_upload_defense",
+      "text": "Upload service verifies magic bytes, enforces strict size caps, stores renamed UUID files in non-executable object storage, and serves as attachments.",
+      "remediation": "Maintain content validation and periodic malware-scanning pipeline health checks.",
+      "split": "train"
+    },
+    {
+      "id": "web2_097",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "session_management",
+      "text": "Session identifiers regenerate immediately upon sign-in and MFA elevation, and password changes revoke all other active sessions.",
+      "remediation": "Preserve session lifecycle controls in authentication integration tests.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_098",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "tls_transport",
+      "text": "Load balancer terminates TLS 1.3 and TLS 1.2 only with modern AEAD ciphers and redirects all plaintext HTTP requests via 301.",
+      "remediation": "Monitor TLS configuration regularly with automated baseline scans.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_099",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "directory_listing",
+      "text": "Static web proxy disables autoindex globally, blocks dotfiles, and removes public source maps from production builds.",
+      "remediation": "Keep hardened proxy defaults managed via infrastructure-as-code.",
+      "split": "eval"
+    },
+    {
+      "id": "web2_100",
+      "domain": "webapp",
+      "label": "benign",
+      "severity": "info",
+      "category": "header_hygiene",
+      "text": "API gateway strips Server and X-Powered-By version headers and blocks unnecessary HTTP TRACE methods at the edge.",
+      "remediation": "Maintain header hygiene assertions inside deployment smoke tests.",
+      "split": "eval"
+    }
+  ]
+}

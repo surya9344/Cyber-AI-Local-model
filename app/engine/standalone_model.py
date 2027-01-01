@@ -25,6 +25,7 @@ _REQUIRED_KEYS = (
     "label",
     "severity",
 )
+_FINDING_SEVERITIES = ("critical", "high", "medium", "low")
 
 
 def tokenize(text: str) -> list[str]:
@@ -133,13 +134,14 @@ class _NBHead:
 class StandaloneCyberModel:
     """Offline defensive cybersecurity classifier and playbook retriever."""
 
-    VERSION = "1.0.0"
+    VERSION = "2.0.0"
 
     def __init__(self, alpha: float = 1.0) -> None:
         if alpha <= 0:
             raise ValueError("alpha must be positive")
         self.alpha = float(alpha)
         self._heads: dict[str, _NBHead] = {key: _NBHead(alpha=self.alpha) for key in _REQUIRED_KEYS}
+        self._finding_severity_head: _NBHead = _NBHead(alpha=self.alpha)
         self._doc_freq: dict[str, int] = defaultdict(int)
         self._cases: list[dict[str, Any]] = []
         self._case_tfs: list[Counter[str]] = []
@@ -166,6 +168,8 @@ class StandaloneCyberModel:
         self._heads["domain"].add(domain, tf)
         self._heads["label"].add(label, tf)
         self._heads["severity"].add(severity, tf)
+        if label == "finding" and severity in _FINDING_SEVERITIES:
+            self._finding_severity_head.add(severity, tf)
 
         for tok in tf:
             self._doc_freq[tok] += 1
@@ -208,6 +212,7 @@ class StandaloneCyberModel:
     def fit(self, examples: list[dict[str, Any]]) -> dict[str, Any]:
         """Train the model from scratch on a list of labeled example dicts."""
         self._heads = {key: _NBHead(alpha=self.alpha) for key in _REQUIRED_KEYS}
+        self._finding_severity_head = _NBHead(alpha=self.alpha)
         self._doc_freq = defaultdict(int)
         self._cases = []
         self._case_tfs = []
@@ -312,7 +317,12 @@ class StandaloneCyberModel:
         token_counts = Counter(tokenize(text or ""))
         domain, domain_conf = self._heads["domain"].predict(token_counts)
         label, label_conf = self._heads["label"].predict(token_counts)
-        severity, severity_conf = self._heads["severity"].predict(token_counts)
+        if label == "benign":
+            severity, severity_conf = "info", label_conf
+        elif label == "finding" and self._finding_severity_head.total_docs > 0:
+            severity, severity_conf = self._finding_severity_head.predict(token_counts)
+        else:
+            severity, severity_conf = self._heads["severity"].predict(token_counts)
 
         similar_cases = self._retrieve_similar(token_counts, top_k=3)
         if similar_cases:
@@ -344,6 +354,7 @@ class StandaloneCyberModel:
             "domains": dict(self._heads["domain"].class_doc_counts),
             "labels": dict(self._heads["label"].class_doc_counts),
             "severities": dict(self._heads["severity"].class_doc_counts),
+            "finding_severities": dict(self._finding_severity_head.class_doc_counts),
             "learned_count": self._learned_count,
             "metadata": dict(self.metadata),
         }
@@ -352,12 +363,14 @@ class StandaloneCyberModel:
         """Persist the model atomically as pure JSON (no pickle)."""
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
+        heads_payload = {name: head.to_dict() for name, head in self._heads.items()}
+        heads_payload["finding_severity"] = self._finding_severity_head.to_dict()
         payload = {
             "version": self.VERSION,
             "alpha": self.alpha,
             "learned_count": self._learned_count,
             "metadata": self.metadata,
-            "heads": {name: head.to_dict() for name, head in self._heads.items()},
+            "heads": heads_payload,
             "doc_freq": dict(self._doc_freq),
             "cases": self._cases,
         }
@@ -386,7 +399,7 @@ class StandaloneCyberModel:
 
     @classmethod
     def load(cls, path: str | Path) -> StandaloneCyberModel:
-        """Load a model saved with ``save()`` from pure JSON."""
+        """Load a model saved with ``save()`` from pure JSON (v1.0.0 and v2.0.0)."""
         source = Path(path)
         with source.open("r", encoding="utf-8") as fh:
             payload = json.load(fh)
@@ -397,6 +410,10 @@ class StandaloneCyberModel:
         for name in _REQUIRED_KEYS:
             if name in heads_data:
                 model._heads[name] = _NBHead.from_dict(heads_data[name])
+        if "finding_severity" in heads_data:
+            model._finding_severity_head = _NBHead.from_dict(heads_data["finding_severity"])
+        else:
+            model._finding_severity_head = _NBHead(alpha=model.alpha)
         model._doc_freq = defaultdict(int, {k: int(v) for k, v in payload.get("doc_freq", {}).items()})
         model._cases = list(payload.get("cases", []))
         model._case_tfs = [Counter(tokenize(str(case.get("text", "")))) for case in model._cases]

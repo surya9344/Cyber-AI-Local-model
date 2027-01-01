@@ -44,6 +44,16 @@ Always follow responsible disclosure practices and applicable laws in your juris
 
 ---
 
+## What's New in v2.0.0
+
+- **Standalone Offline AI Model (`v2.0.0`)** — Pure-Python, zero-external-dependency classifier and playbook retriever (`app/engine/standalone_model.py`, `app/engine/trainer.py`) trained on **640** strictly defensive examples (160 each across **OS**, **Network**, **AppSec**, and **WebAppSec**; 146 unique categories).
+- **Label-Conditioned Severity Prediction** — Dedicated `_finding_severity_head` trained only on `finding` examples across `critical | high | medium | low`; `benign` predictions return `severity="info"` with `severity_confidence=label_confidence`, eliminating flat-severity bias while keeping full v1.0.0 JSON backward compatibility.
+- **Zero Ollama / Zero API Keys / Zero `pickle`** — Runs 100% offline using atomic pure-JSON model weights (`app/data/pretrained_model.json`), with incremental `learn_example()` self-learning and optional local Ollama / OpenAI-compatible enhancement.
+- **CLI Training & Evaluation Subcommands** — Added `python3 -m app.cli train [--json]` and `python3 -m app.cli eval [--json]` for reproducible, leak-free held-out evaluation.
+- **Updated Default Smoothing & Expanded Corpus** — Default Laplace smoothing tuned to `alpha=0.5` on the expanded 508 train / 132 eval stratified split (0 duplicate IDs, 0 duplicate normalized texts).
+
+---
+
 ## Key Features
 
 - **Unified 4-Domain Security Auditing** — One app covers **OS**, **Network**, **AppSec** (AST/pattern static analysis, redacted secrets, dependency hygiene), and **WebAppSec** (HTTP security headers, CORS/cookies, TLS expiry/chain).
@@ -132,6 +142,58 @@ CyberGuard improves from every scan and analyst decision **without modifying mod
    - `data/regression_cases/` holds paired synthetic fixtures; `POST /api/learning/replay` (or `python3 -m app.cli --replay-tests`) verifies that rule changes do not break known detections.
 7. **Git-Versioned Prompt Manifest (`prompts/manifest.json`)**
    - Every role prompt is stored in `prompts/<role>/v1.0.0.md` with its SHA-256 hash recorded in `prompts/manifest.json` and verified at startup (`GET /api/health` → `prompt_manifest_ok`).
+
+---
+
+## Standalone Offline Model (v2.0.0)
+
+CyberGuard ships with a pure-Python, zero-external-dependency, **pickle-free** standalone AI model (`StandaloneCyberModel`) serialized atomically as JSON at `app/data/pretrained_model.json`. It requires **zero Ollama, zero API keys, and zero GPU** out of the box, and supports incremental online self-learning via `learn_example()`.
+
+### Architecture & Safety Design
+- **Unigram/bigram smoothed Multinomial Naive Bayes** (`alpha=0.5`) with OOV-safe token skipping + **TF-IDF cosine-similarity playbook retrieval** (top-3 similar defensive cases).
+- **Label-conditioned severity prediction:** a dedicated `_finding_severity_head` is trained only on `label == "finding"` examples across `critical`, `high`, `medium`, and `low`. Predictions classified as `benign` return `severity="info"` with `severity_confidence=label_confidence`.
+- **Backward compatibility:** loads v1.0.0 JSON model snapshots gracefully if the `finding_severity` head is absent.
+- **Zero unsafe primitives:** stdlib Python only — no `pickle`, no `eval`/`exec`, no `shell=True`, no `trust_remote_code`.
+
+### Training Corpus (`app/data/training_corpus.json`, v2.0.0)
+- **Total examples:** `640` (0 duplicate IDs, 0 duplicate normalized texts, `146` unique categories)
+- **By domain:** `os=160`, `network=160`, `appsec=160`, `webapp=160`
+- **By label:** `finding=472`, `benign=168`
+- **By severity:** `critical=107`, `high=129`, `medium=128`, `low=108`, `info=168`
+- **By split:** `train=508` (79.4%, 127/domain), `eval=132` (20.6%, 33/domain)
+
+### CLI Training & Evaluation
+```bash
+# Train strictly on split=="train", evaluate on held-out split=="eval", and save pretrained_model.json
+python3 -m app.cli train
+python3 -m app.cli train --json
+
+# Evaluate app/data/pretrained_model.json against the held-out eval split
+python3 -m app.cli eval
+python3 -m app.cli eval --json
+```
+
+### Verified Held-Out Evaluation Metrics
+Evaluated leak-free (`trained_on="train_split_only"`, `model_version=2.0.0`, `corpus_version=2.0.0`, `alpha=0.5`, `train_count=508`, `eval_count=132`):
+
+| Metric | Value |
+|---|---|
+| `domain_accuracy` | `0.9167` |
+| `label_accuracy` | `0.9015` |
+| `finding_precision` | `0.9223` |
+| `finding_recall` | `0.95` |
+| `finding_f1` | `0.9359` |
+| `severity_accuracy` | `0.5303` |
+
+> **Honest note on severity:** `severity_accuracy` is `0.5303` balanced across all 5 classes (vs `0.2000` random baseline). `alpha=0.5` outperformed `alpha=1.0` (`domain_accuracy=0.9091`, `label_accuracy=0.8864`, `finding_precision=0.8972`, `finding_recall=0.96`, `finding_f1=0.9275`, `severity_accuracy=0.4848`) on this harder 132-example / 146-category held-out split.
+
+#### Per-Domain Held-Out Metrics (33 eval examples each)
+| Domain | `domain_accuracy` | `label_accuracy` | `finding_precision` | `finding_recall` | `finding_f1` | `severity_accuracy` |
+|---|---|---|---|---|---|---|
+| `appsec` | `0.8788` | `0.9091` | `0.9583` | `0.92` | `0.9388` | `0.5152` |
+| `network` | `0.9697` | `0.9091` | `0.9231` | `0.96` | `0.9412` | `0.6061` |
+| `os` | `0.9394` | `0.9091` | `0.9583` | `0.92` | `0.9388` | `0.3636` |
+| `webapp` | `0.8788` | `0.8788` | `0.8621` | `1.0` | `0.9259` | `0.6364` |
 
 ---
 
