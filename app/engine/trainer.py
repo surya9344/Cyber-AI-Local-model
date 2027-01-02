@@ -130,7 +130,7 @@ def evaluate_model(model: StandaloneCyberModel, examples: list[dict[str, Any]]) 
 def train_and_evaluate(
     corpus_path: Path | None = None,
     output_path: Path | None = None,
-    alpha: float = 0.5,
+    alpha: float = 1.0,
 ) -> dict[str, Any]:
     """Train on ``split == "train"``, evaluate on ``split == "eval"``, and save JSON model."""
     src = Path(corpus_path) if corpus_path is not None else get_default_corpus_path()
@@ -188,8 +188,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--alpha",
         type=float,
-        default=0.5,
-        help="Laplace/Lidstone smoothing parameter (default: 0.5)",
+        default=1.0,
+        help="Laplace/Lidstone smoothing parameter (default: 1.0)",
     )
     args = parser.parse_args(argv)
     metrics = train_and_evaluate(

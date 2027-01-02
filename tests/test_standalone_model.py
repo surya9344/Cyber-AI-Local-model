@@ -261,12 +261,28 @@ class TestStandaloneCyberModel(unittest.TestCase):
             model.save(path)
             raw = path.read_text(encoding="utf-8")
             parsed = json.loads(raw)
-            self.assertEqual(parsed["version"], "2.0.0")
+            self.assertEqual(parsed["version"], "3.0.0")
             self.assertIn("finding_severity", parsed["heads"])
             self.assertEqual(parsed["metadata"]["trained_on"], "unit_test")
 
             loaded = StandaloneCyberModel.load(path)
             query = "Missing Content-Security-Policy header on login page"
+            self.assertEqual(model.predict(query), loaded.predict(query))
+            self.assertEqual(model.stats(), loaded.stats())
+
+    def test_v2_json_backward_compatibility(self) -> None:
+        model = StandaloneCyberModel(alpha=0.5)
+        model.fit(_sample_examples())
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            v2_path = Path(tmpdir) / "v2_model.json"
+            model.save(v2_path)
+            payload = json.loads(v2_path.read_text(encoding="utf-8"))
+            payload["version"] = "2.0.0"
+            v2_path.write_text(json.dumps(payload), encoding="utf-8")
+
+            loaded = StandaloneCyberModel.load(v2_path)
+            query = "Legacy TLS 1.0 and TLS 1.1 enabled on TCP port 443"
             self.assertEqual(model.predict(query), loaded.predict(query))
             self.assertEqual(model.stats(), loaded.stats())
 

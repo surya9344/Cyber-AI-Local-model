@@ -1,8 +1,9 @@
 """Pure-Python, zero-dependency, pickle-free standalone defensive AI model.
 
 Combines:
-- Unigram + bigram Laplace/Lidstone-smoothed Multinomial Naive Bayes heads for
-  ``domain``, ``label`` (finding vs. benign), and ``severity``.
+- Unigram + bigram Laplace/Lidstone-smoothed Complement Naive Bayes heads
+  (Rennie et al., 2003) for ``domain``, ``label`` (finding vs. benign), and
+  label-conditioned ``severity``.
 - TF-IDF cosine-similarity playbook retrieval over labeled defensive cases.
 - Incremental online self-learning via ``learn_example()``.
 - Atomic pure-JSON persistence (no ``pickle``, no ``eval``/``exec``).
@@ -66,13 +67,15 @@ def _softmax(log_scores: dict[str, float]) -> dict[str, float]:
 
 
 class _NBHead:
-    """Incremental smoothed Multinomial Naive Bayes head."""
+    """Incremental smoothed Complement Naive Bayes head."""
 
     def __init__(self, alpha: float = 1.0) -> None:
         self.alpha = float(alpha)
         self.class_doc_counts: dict[str, int] = defaultdict(int)
         self.class_token_counts: dict[str, Counter[str]] = defaultdict(Counter)
         self.class_total_tokens: dict[str, int] = defaultdict(int)
+        self.all_token_counts: Counter[str] = Counter()
+        self.all_total_tokens: int = 0
         self.vocab: set[str] = set()
         self.total_docs: int = 0
 
@@ -84,27 +87,34 @@ class _NBHead:
         self.total_docs += 1
         if token_counts:
             self.class_token_counts[label].update(token_counts)
-            self.class_total_tokens[label] += sum(token_counts.values())
+            doc_total = sum(token_counts.values())
+            self.class_total_tokens[label] += doc_total
+            self.all_token_counts.update(token_counts)
+            self.all_total_tokens += doc_total
             self.vocab.update(token_counts.keys())
 
     def predict(self, token_counts: Counter[str]) -> tuple[str, float]:
-        """Return ``(best_class, confidence)`` using log-posterior softmax."""
+        """Return ``(best_class, confidence)`` using Complement Naive Bayes."""
         if self.total_docs == 0 or not self.class_doc_counts:
             return "unknown", 0.0
+        if len(self.class_doc_counts) == 1:
+            only_cls = next(iter(self.class_doc_counts))
+            return only_cls, 1.0
         vocab_size = max(len(self.vocab), 1)
         alpha = self.alpha
-        log_scores: dict[str, float] = {}
-        for cls, doc_count in self.class_doc_counts.items():
-            log_prob = math.log((doc_count + alpha) / (self.total_docs + alpha * len(self.class_doc_counts)))
-            denom = self.class_total_tokens[cls] + alpha * vocab_size
+        scores: dict[str, float] = {}
+        for cls in self.class_doc_counts:
+            comp_total = self.all_total_tokens - self.class_total_tokens[cls]
+            denom = comp_total + alpha * vocab_size
             cls_tokens = self.class_token_counts[cls]
+            score = 0.0
             for token, count in token_counts.items():
                 if token not in self.vocab:
                     continue
-                tok_count = cls_tokens.get(token, 0)
-                log_prob += count * math.log((tok_count + alpha) / denom)
-            log_scores[cls] = log_prob
-        probs = _softmax(log_scores)
+                comp_count = self.all_token_counts[token] - cls_tokens.get(token, 0)
+                score -= count * math.log((comp_count + alpha) / denom)
+            scores[cls] = score
+        probs = _softmax(scores)
         best_cls = max(probs, key=probs.get)  # type: ignore[arg-type]
         return best_cls, round(float(probs[best_cls]), 4)
 
@@ -124,9 +134,13 @@ class _NBHead:
         head.class_doc_counts = defaultdict(int, {k: int(v) for k, v in data.get("class_doc_counts", {}).items()})
         head.class_total_tokens = defaultdict(int, {k: int(v) for k, v in data.get("class_total_tokens", {}).items()})
         head.class_token_counts = defaultdict(Counter)
+        head.all_token_counts = Counter()
+        head.all_total_tokens = 0
         for label, counts in data.get("class_token_counts", {}).items():
             c = Counter({tok: int(cnt) for tok, cnt in counts.items()})
             head.class_token_counts[label] = c
+            head.all_token_counts.update(c)
+            head.all_total_tokens += head.class_total_tokens.get(label, sum(c.values()))
             head.vocab.update(c.keys())
         return head
 
@@ -134,7 +148,7 @@ class _NBHead:
 class StandaloneCyberModel:
     """Offline defensive cybersecurity classifier and playbook retriever."""
 
-    VERSION = "2.0.0"
+    VERSION = "3.0.0"
 
     def __init__(self, alpha: float = 1.0) -> None:
         if alpha <= 0:
@@ -399,7 +413,7 @@ class StandaloneCyberModel:
 
     @classmethod
     def load(cls, path: str | Path) -> StandaloneCyberModel:
-        """Load a model saved with ``save()`` from pure JSON (v1.0.0 and v2.0.0)."""
+        """Load a model saved with ``save()`` from pure JSON (v1.0.0, v2.0.0, and v3.0.0)."""
         source = Path(path)
         with source.open("r", encoding="utf-8") as fh:
             payload = json.load(fh)

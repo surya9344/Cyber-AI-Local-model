@@ -1,0 +1,129 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows executable and installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests
+
+      - name: Resolve release version
+        id: version
+        shell: pwsh
+        run: |
+          $ref = "${{ github.ref }}"
+          if ($ref -match '^refs/tags/v(.+)$') {
+            $ver = $matches[1]
+          } else {
+            $ver = "3.0.0"
+          }
+          "app_version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Resolved CyberGuard version: $ver"
+
+      - name: Build CyberGuard.exe with PyInstaller
+        run: pyinstaller --noconfirm packaging/windows/cyberguard.spec
+
+      - name: Smoke-test packaged CLI entrypoint
+        shell: pwsh
+        run: |
+          & ".\dist\CyberGuard\CyberGuard.exe" --cli --help
+          if ($LASTEXITCODE -ne 0) {
+            throw "Packaged CyberGuard.exe CLI smoke test failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Create portable ZIP archive
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist\CyberGuard\*" -DestinationPath "dist\CyberGuard-Windows-Portable.zip" -Force
+          if (-not (Test-Path "dist\CyberGuard-Windows-Portable.zip")) {
+            throw "Failed to create dist\CyberGuard-Windows-Portable.zip"
+          }
+
+      - name: Ensure Inno Setup is installed
+        id: innosetup
+        shell: pwsh
+        run: |
+          $candidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles}\Inno Setup 6\ISCC.exe"
+          )
+          $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            $cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+            if ($cmd) { $iscc = $cmd.Source }
+          }
+          if (-not $iscc) {
+            Write-Host "ISCC.exe not found; installing Inno Setup via Chocolatey..."
+            choco install innosetup -y --no-progress
+            $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+            if (-not $iscc) {
+              $cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+              if ($cmd) { $iscc = $cmd.Source }
+            }
+          }
+          if (-not $iscc) {
+            throw "Inno Setup compiler (ISCC.exe) could not be located."
+          }
+          "iscc_path=$iscc" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Using ISCC: $iscc"
+
+      - name: Compile Inno Setup installer
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.app_version }}"
+          $iscc = "${{ steps.innosetup.outputs.iscc_path }}"
+          & $iscc "/DMyAppVersion=$ver" "packaging\windows\installer.iss"
+          $installer = "dist\installer\CyberGuard-Setup-$ver.exe"
+          if (-not (Test-Path $installer)) {
+            throw "Expected installer not found at $installer"
+          }
+          Write-Host "Built installer: $installer"
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CyberGuard-Setup-${{ steps.version.outputs.app_version }}
+          path: dist/installer/CyberGuard-Setup-${{ steps.version.outputs.app_version }}.exe
+          if-no-files-found: error
+
+      - name: Upload portable Windows ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CyberGuard-Windows-Portable
+          path: dist/CyberGuard-Windows-Portable.zip
+          if-no-files-found: error
+
+      - name: Attach Windows binaries to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/installer/CyberGuard-Setup-${{ steps.version.outputs.app_version }}.exe
+            dist/CyberGuard-Windows-Portable.zip

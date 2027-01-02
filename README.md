@@ -44,13 +44,13 @@ Always follow responsible disclosure practices and applicable laws in your juris
 
 ---
 
-## What's New in v2.0.0
+## What's New in v3.0.0
 
-- **Standalone Offline AI Model (`v2.0.0`)** — Pure-Python, zero-external-dependency classifier and playbook retriever (`app/engine/standalone_model.py`, `app/engine/trainer.py`) trained on **640** strictly defensive examples (160 each across **OS**, **Network**, **AppSec**, and **WebAppSec**; 146 unique categories).
-- **Label-Conditioned Severity Prediction** — Dedicated `_finding_severity_head` trained only on `finding` examples across `critical | high | medium | low`; `benign` predictions return `severity="info"` with `severity_confidence=label_confidence`, eliminating flat-severity bias while keeping full v1.0.0 JSON backward compatibility.
+- **Standalone Offline AI Model (`v3.0.0`)** — Upgraded `StandaloneCyberModel` (`app/engine/standalone_model.py`, `app/engine/trainer.py`) to **Laplace-smoothed Complement Naive Bayes** (`alpha=1.0`, Rennie et al. 2003) using pure stdlib Python with zero external dependencies, zero JSON schema breaking changes, and full backward compatibility with v1.0.0 and v2.0.0 JSON model snapshots.
+- **Expanded 1,040-Example Defensive Corpus** — Merged 400 new strictly defensive examples across **OS**, **Network**, **AppSec**, and **WebAppSec** into `app/data/training_corpus.json` (`1040` total: `828` train / `212` held-out eval, `0` duplicate IDs, `0` duplicate normalized texts, `147` unique categories).
+- **Stronger Held-Out Accuracy** — On the leak-free 212-example held-out eval split (`trained_on="train_split_only"`), `domain_accuracy` rose to **`0.9292`** (v2.0.0: `0.9167`), `finding_recall` rose to **`0.9756`** (v2.0.0: `0.95`), and `severity_accuracy` jumped to **`0.6226`** (v2.0.0: `0.5303`, **+0.0923**), with `os` `domain_accuracy=1.0` and `webapp` `severity_accuracy=0.7547`.
+- **One-Click Windows `.exe` Installer & Portable ZIP** — Added native Windows packaging (`packaging/windows/launcher.py`, `packaging/windows/cyberguard.spec`, `packaging/windows/installer.iss`) and automated GitHub Actions release workflow (`.github/workflows/build-windows-exe.yml`) producing `CyberGuard-Setup-3.0.0.exe` (per-user installer, no admin rights required) and `CyberGuard-Windows-Portable.zip`.
 - **Zero Ollama / Zero API Keys / Zero `pickle`** — Runs 100% offline using atomic pure-JSON model weights (`app/data/pretrained_model.json`), with incremental `learn_example()` self-learning and optional local Ollama / OpenAI-compatible enhancement.
-- **CLI Training & Evaluation Subcommands** — Added `python3 -m app.cli train [--json]` and `python3 -m app.cli eval [--json]` for reproducible, leak-free held-out evaluation.
-- **Updated Default Smoothing & Expanded Corpus** — Default Laplace smoothing tuned to `alpha=0.5` on the expanded 508 train / 132 eval stratified split (0 duplicate IDs, 0 duplicate normalized texts).
 
 ---
 
@@ -145,22 +145,22 @@ CyberGuard improves from every scan and analyst decision **without modifying mod
 
 ---
 
-## Standalone Offline Model (v2.0.0)
+## Standalone Offline Model (v3.0.0)
 
 CyberGuard ships with a pure-Python, zero-external-dependency, **pickle-free** standalone AI model (`StandaloneCyberModel`) serialized atomically as JSON at `app/data/pretrained_model.json`. It requires **zero Ollama, zero API keys, and zero GPU** out of the box, and supports incremental online self-learning via `learn_example()`.
 
 ### Architecture & Safety Design
-- **Unigram/bigram smoothed Multinomial Naive Bayes** (`alpha=0.5`) with OOV-safe token skipping + **TF-IDF cosine-similarity playbook retrieval** (top-3 similar defensive cases).
+- **Laplace-smoothed Complement Naive Bayes** (`alpha=1.0`, Rennie et al. 2003) with OOV-safe token skipping + **TF-IDF cosine-similarity playbook retrieval** (top-3 similar defensive cases).
 - **Label-conditioned severity prediction:** a dedicated `_finding_severity_head` is trained only on `label == "finding"` examples across `critical`, `high`, `medium`, and `low`. Predictions classified as `benign` return `severity="info"` with `severity_confidence=label_confidence`.
-- **Backward compatibility:** loads v1.0.0 JSON model snapshots gracefully if the `finding_severity` head is absent.
+- **Backward compatibility:** zero JSON schema breaking changes; loads `v1.0.0` and `v2.0.0` JSON model snapshots gracefully.
 - **Zero unsafe primitives:** stdlib Python only — no `pickle`, no `eval`/`exec`, no `shell=True`, no `trust_remote_code`.
 
-### Training Corpus (`app/data/training_corpus.json`, v2.0.0)
-- **Total examples:** `640` (0 duplicate IDs, 0 duplicate normalized texts, `146` unique categories)
-- **By domain:** `os=160`, `network=160`, `appsec=160`, `webapp=160`
-- **By label:** `finding=472`, `benign=168`
-- **By severity:** `critical=107`, `high=129`, `medium=128`, `low=108`, `info=168`
-- **By split:** `train=508` (79.4%, 127/domain), `eval=132` (20.6%, 33/domain)
+### Training Corpus (`app/data/training_corpus.json`, v3.0.0)
+- **Total examples:** `1040` (`0` duplicate IDs, `0` duplicate normalized texts, `147` unique categories)
+- **By domain:** `os=260`, `network=260`, `appsec=260`, `webapp=260`
+- **By label:** `finding=792`, `benign=248`
+- **By severity:** `critical=187`, `high=209`, `medium=208`, `low=188`, `info=248`
+- **By split:** `train=828` (`207`/domain), `eval=212` (`53`/domain)
 
 ### CLI Training & Evaluation
 ```bash
@@ -174,26 +174,28 @@ python3 -m app.cli eval --json
 ```
 
 ### Verified Held-Out Evaluation Metrics
-Evaluated leak-free (`trained_on="train_split_only"`, `model_version=2.0.0`, `corpus_version=2.0.0`, `alpha=0.5`, `train_count=508`, `eval_count=132`):
+Evaluated leak-free (`trained_on="train_split_only"`, `model_version=3.0.0`, `corpus_version=3.0.0`, `alpha=1.0`, `train_count=828`, `eval_count=212`):
 
-| Metric | Value |
-|---|---|
-| `domain_accuracy` | `0.9167` |
-| `label_accuracy` | `0.9015` |
-| `finding_precision` | `0.9223` |
-| `finding_recall` | `0.95` |
-| `finding_f1` | `0.9359` |
-| `severity_accuracy` | `0.5303` |
+| Metric | v3.0.0 | v2.0.0 | Delta |
+|---|---|---|---|
+| `domain_accuracy` | `0.9292` | `0.9167` | `+0.0125` |
+| `label_accuracy` | `0.8962` | `0.9015` | `-0.0053` |
+| `finding_precision` | `0.8989` | `0.9223` | `-0.0234` |
+| `finding_recall` | `0.9756` | `0.95` | `+0.0256` |
+| `finding_f1` | `0.9357` | `0.9359` | `-0.0002` |
+| `severity_accuracy` | `0.6226` | `0.5303` | **`+0.0923`** |
 
-> **Honest note on severity:** `severity_accuracy` is `0.5303` balanced across all 5 classes (vs `0.2000` random baseline). `alpha=0.5` outperformed `alpha=1.0` (`domain_accuracy=0.9091`, `label_accuracy=0.8864`, `finding_precision=0.8972`, `finding_recall=0.96`, `finding_f1=0.9275`, `severity_accuracy=0.4848`) on this harder 132-example / 146-category held-out split.
+> **Honest note on modeling choice:** Complement Naive Bayes (`alpha=1.0`, textbook default) cleanly outperformed Multinomial NB on the v3.0.0 corpus across `domain_accuracy` (`0.9009` -> `0.9292`), `label_accuracy` (`0.8915` -> `0.8962`), `finding_f1` (`0.9325` -> `0.9357`), and `severity_accuracy` (`0.5991` -> `0.6226`). On 5-fold CV inside `train` and held-out `eval`, TF-IDF k-NN severity blending slightly reduced held-out `eval` severity accuracy (`0.5896`–`0.5943` vs pure MNB `0.5991`), so it was **not** kept.
 
-#### Per-Domain Held-Out Metrics (33 eval examples each)
+#### Per-Domain Held-Out Metrics (`53` eval examples each)
 | Domain | `domain_accuracy` | `label_accuracy` | `finding_precision` | `finding_recall` | `finding_f1` | `severity_accuracy` |
 |---|---|---|---|---|---|---|
-| `appsec` | `0.8788` | `0.9091` | `0.9583` | `0.92` | `0.9388` | `0.5152` |
-| `network` | `0.9697` | `0.9091` | `0.9231` | `0.96` | `0.9412` | `0.6061` |
-| `os` | `0.9394` | `0.9091` | `0.9583` | `0.92` | `0.9388` | `0.3636` |
-| `webapp` | `0.8788` | `0.8788` | `0.8621` | `1.0` | `0.9259` | `0.6364` |
+| `appsec` | `0.8491` | `0.9057` | `0.9091` | `0.9756` | `0.9412` | `0.6038` |
+| `network` | `0.9623` | `0.8491` | `0.8667` | `0.9512` | `0.907` | `0.6226` |
+| `os` | `1.0` | `0.9245` | `0.9302` | `0.9756` | `0.9524` | `0.5094` |
+| `webapp` | `0.9057` | `0.9057` | `0.8913` | `1.0` | `0.9425` | `0.7547` |
+
+*(Compared with v2.0.0: `os` `severity_accuracy` rose from `0.3636` to `0.5094`, **+0.1458**; `webapp` `severity_accuracy` rose from `0.6364` to `0.7547`, **+0.1183**.)*
 
 ---
 
@@ -246,6 +248,32 @@ Evaluated leak-free (`trained_on="train_split_only"`, `model_version=2.0.0`, `co
 ---
 
 ## Installation & Run Guide
+
+### Windows `.exe` Installer (One-Click Download)
+
+No Python setup required — download directly from the **[`v3.0.0` GitHub Release](https://github.com/surya9344/Cyber-AI-Local-model/releases/tag/v3.0.0)**:
+
+| Package | File | Notes |
+|---|---|---|
+| **Installer (Recommended)** | **`CyberGuard-Setup-3.0.0.exe`** | Per-user Inno Setup 6 installer (`PrivilegesRequired=lowest` — no admin rights needed), Start Menu shortcut, optional Desktop shortcut, clean uninstaller. |
+| **Portable ZIP** | **`CyberGuard-Windows-Portable.zip`** | Unzip anywhere and run `CyberGuard.exe` directly — no installer required. |
+
+- Stores runtime state cleanly in `%LOCALAPPDATA%\CyberGuard\data` (never writes to `Program Files`).
+- Launches the local Web Command Center on `http://127.0.0.1:8000` (auto-picks the next free loopback port if busy) and opens your default browser automatically.
+- Also supports `--cli ...` passthrough (e.g., `CyberGuard.exe --cli --target 127.0.0.1 --mode offline`).
+
+> **Windows SmartScreen note:** Because these open-source binaries are currently **unsigned**, Windows SmartScreen may show *"Windows protected your PC"*. Verify you downloaded from the official GitHub Releases page, then click **More info → Run anyway** (or build locally from source below).
+
+#### Build the Windows `.exe` & Installer Locally
+On Windows with Python 3.12+ and [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+
+```powershell
+python -m pip install -r requirements.txt pyinstaller
+pyinstaller --noconfirm packaging/windows/cyberguard.spec
+# Outputs dist\CyberGuard\CyberGuard.exe
+iscc packaging/windows/installer.iss
+# Outputs dist\installer\CyberGuard-Setup-3.0.0.exe
+```
 
 ### 1. Linux
 

@@ -86,7 +86,7 @@ class Settings:
     """Central runtime configuration loaded from environment variables."""
 
     APP_NAME: str = "CyberGuard Multi-Agent AI"
-    VERSION: str = "2.0.0"
+    VERSION: str = "3.0.0"
     HOST: str = field(default_factory=lambda: os.environ.get("CYBERGUARD_HOST", "127.0.0.1"))
     PORT: int = field(default_factory=lambda: _env_int("CYBERGUARD_PORT", 8000))
 

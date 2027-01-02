@@ -1,0 +1,2005 @@
+{
+  "version": "3.0.0-part-os-net",
+  "examples": [
+    {
+      "id": "os3_001",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "ssh_hardening",
+      "text": "Internet-facing production bastion Linux host allows SSH root login with password authentication and has PermitEmptyPasswords yes",
+      "remediation": "Disable PermitRootLogin, PasswordAuthentication, and PermitEmptyPasswords in sshd_config, require key-based auth with MFA, and restrict SSH ingress to trusted admin ranges.",
+      "split": "train"
+    },
+    {
+      "id": "os3_002",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "authentication_policy",
+      "text": "PAM authentication stack on production Linux application servers uses pam_permit for SSH and sudo fallback, bypassing credential verification",
+      "remediation": "Remove pam_permit from production PAM configurations, restore hardened standard authentication modules, and audit recent privileged sessions.",
+      "split": "train"
+    },
+    {
+      "id": "os3_003",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "privilege_escalation",
+      "text": "Domain-joined Windows production servers grant local Administrators group membership to the Everyone built-in identity via GPO",
+      "remediation": "Remove Everyone from local Administrators in Group Policy, enforce least-privilege RBAC groups, and review administrative account usage.",
+      "split": "train"
+    },
+    {
+      "id": "os3_004",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "container_isolation",
+      "text": "Multi-tenant production Kubernetes worker node runs untrusted workloads as privileged containers with host root filesystem mounted read-write",
+      "remediation": "Enforce restricted Pod Security Standards, disallow privileged containers and hostPath mounts, and isolate untrusted workloads in hardened sandboxes.",
+      "split": "train"
+    },
+    {
+      "id": "os3_005",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "disk_encryption",
+      "text": "Production Linux database volume storing regulated customer records has no LUKS or storage-layer encryption enabled on removable attached disks",
+      "remediation": "Enable full-disk encryption using LUKS2 or managed KMS volume encryption with automated key rotation and restrict volume attachment permissions.",
+      "split": "train"
+    },
+    {
+      "id": "os3_006",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "local_firewall",
+      "text": "Public-facing production Windows host has Windows Defender Firewall disabled across all profiles while exposing SMB and WinRM management ports",
+      "remediation": "Re-enable host firewall across Domain, Private, and Public profiles with default-deny inbound policy and restrict management ports to internal jump hosts.",
+      "split": "train"
+    },
+    {
+      "id": "os3_007",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "credential_protection",
+      "text": "Unencrypted plaintext backup copy of domain controller credential database is stored in a world-readable shared network folder",
+      "remediation": "Remove the exposed backup immediately, revoke and rotate affected privileged credentials, and store future backups encrypted with strict access controls.",
+      "split": "train"
+    },
+    {
+      "id": "os3_008",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "file_permissions",
+      "text": "Global /etc/sudoers file is world-writable (0666) on a shared multi-user Linux jump server used to administer production infrastructure",
+      "remediation": "Set /etc/sudoers permissions to 0440 owned by root:root, audit sudoers drop-in files for unauthorized modifications, and review admin logs.",
+      "split": "train"
+    },
+    {
+      "id": "os3_009",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "container_runtime",
+      "text": "Production Docker host binds the unauthenticated container daemon API socket to TCP 0.0.0.0:2375 without TLS mutual authentication",
+      "remediation": "Disable unauthenticated TCP binding, restrict Docker daemon access to the local Unix socket, or enforce mutual TLS with strict firewall allowlisting.",
+      "split": "train"
+    },
+    {
+      "id": "os3_010",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "account_security",
+      "text": "Production Linux finance server has a secondary non-root account configured with UID 0 and GID 0 sharing root privileges without MFA",
+      "remediation": "Disable or remove unauthorized UID 0 accounts, restore standard least-privilege accounts with individual sudo auditing, and investigate account origin.",
+      "split": "train"
+    },
+    {
+      "id": "os3_011",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "patch_management",
+      "text": "Internet-exposed production Linux fleet runs an end-of-life kernel with multiple unpatched critical remote privilege and kernel-escape vulnerabilities",
+      "remediation": "Upgrade to a vendor-supported kernel release, apply critical security patches through an automated rollout, and isolate unsupported hosts behind compensating controls.",
+      "split": "train"
+    },
+    {
+      "id": "os3_012",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "windows_hardening",
+      "text": "All production Windows file servers allow anonymous unauthenticated access to administrative shares with full read-write permissions",
+      "remediation": "Disable anonymous share access via GPO, enforce SMB signing and authenticated RBAC permissions on all shares, and audit access logs.",
+      "split": "train"
+    },
+    {
+      "id": "os3_013",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "macos_hardening",
+      "text": "Enterprise macOS developer bastion has System Integrity Protection disabled, FileVault turned off, and remote login enabled for all users without MFA",
+      "remediation": "Re-enable System Integrity Protection and FileVault disk encryption via MDM, restrict remote login to authorized admin groups, and require strong auth.",
+      "split": "train"
+    },
+    {
+      "id": "os3_014",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "systemd_services",
+      "text": "Critical systemd service unit on production payment host is stored in a world-writable directory and executed as root on every boot",
+      "remediation": "Move systemd units to root-owned directories with 0644 permissions, verify service binary integrity, and run services under dedicated non-root users.",
+      "split": "train"
+    },
+    {
+      "id": "os3_015",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "credential_protection",
+      "text": "Windows domain-wide Group Policy stores legacy reversible plaintext-equivalent administrator passwords in SYSVOL accessible to all domain users",
+      "remediation": "Remove legacy credential preferences from GPO, rotate all exposed privileged passwords, and transition local admin management to LAPS.",
+      "split": "train"
+    },
+    {
+      "id": "os3_016",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "boot_security",
+      "text": "Public cloud hypervisor host runs with Secure Boot disabled, unsigned kernel module loading permitted, and unauthenticated serial console exposed",
+      "remediation": "Enable Secure Boot and kernel module signature enforcement, disable or restrict serial console access behind authenticated out-of-band management.",
+      "split": "train"
+    },
+    {
+      "id": "os3_017",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "ssh_hardening",
+      "text": "Production root account SSH private key without a passphrase is stored inside a world-readable shared NFS home directory mounted on 40 servers",
+      "remediation": "Revoke and replace the exposed SSH key, restrict root SSH login, enforce hardware-backed or short-lived SSH certificates, and fix NFS permissions.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_018",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "container_isolation",
+      "text": "Production container host mounts the Docker control socket directly into an internet-facing web application container running as root",
+      "remediation": "Remove the container socket mount from application containers, run workloads as non-root with dropped capabilities, and separate build/deploy privileges.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_019",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "local_firewall",
+      "text": "Production Linux database server disables nftables entirely while listening on all interfaces with passwordless administrative socket access",
+      "remediation": "Enable nftables or firewalld with default-deny ingress, bind databases to private interfaces, and enforce authenticated TLS connections.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_020",
+      "domain": "os",
+      "label": "finding",
+      "severity": "critical",
+      "category": "privilege_escalation",
+      "text": "Production Linux CI runner grants passwordless root sudo for arbitrary shell interpreters to all repository webhook service jobs",
+      "remediation": "Remove wildcard sudo rights from CI runners, isolate build jobs in ephemeral unprivileged containers, and restrict runner registration.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_021",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "ssh_hardening",
+      "text": "Internal production Linux servers permit SSH password authentication without MFA for privileged engineering accounts",
+      "remediation": "Enforce key-based SSH authentication or short-lived certificates combined with MFA, and disable PasswordAuthentication in sshd_config.",
+      "split": "train"
+    },
+    {
+      "id": "os3_022",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "patch_management",
+      "text": "Production Linux web tier has missed critical OpenSSL and glibc security updates for over 90 days across 18 hosts",
+      "remediation": "Establish automated patch management targeting critical/high OS updates within SLA and verify patch compliance with vulnerability scanning.",
+      "split": "train"
+    },
+    {
+      "id": "os3_023",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "account_security",
+      "text": "Shared database service account on production Windows servers runs with interactive logon rights and broad local administrator privileges",
+      "remediation": "Convert to a dedicated least-privilege managed service account, deny interactive logon, and remove unnecessary local administrator membership.",
+      "split": "train"
+    },
+    {
+      "id": "os3_024",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "mac_controls",
+      "text": "SELinux is configured in permissive mode instead of enforcing mode on production Linux hosts handling sensitive internal APIs",
+      "remediation": "Review and resolve SELinux policy denials, then switch SELinux to enforcing mode and persist the setting in /etc/selinux/config.",
+      "split": "train"
+    },
+    {
+      "id": "os3_025",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "windows_uac",
+      "text": "User Account Control is completely disabled on corporate Windows engineering workstations connected to the internal production network",
+      "remediation": "Enable UAC at the CIS-recommended elevation prompt level via Group Policy and remove standing local administrator rights from standard users.",
+      "split": "train"
+    },
+    {
+      "id": "os3_026",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "endpoint_security",
+      "text": "Endpoint detection and antivirus real-time protection is disabled on 12 production Windows application servers with no compensating host control",
+      "remediation": "Re-enable endpoint protection agents, lock down tamper protection settings via central policy, and alert on disabled agent status.",
+      "split": "train"
+    },
+    {
+      "id": "os3_027",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "disk_encryption",
+      "text": "Corporate macOS laptops carrying source code and VPN profiles do not have FileVault full-disk encryption enabled under MDM enforcement",
+      "remediation": "Mandate FileVault encryption via MDM with escrowed recovery keys and block access to corporate resources from unencrypted endpoints.",
+      "split": "train"
+    },
+    {
+      "id": "os3_028",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "credential_protection",
+      "text": "Windows Credential Guard is disabled on privileged administration workstations (PAWs) used for domain management",
+      "remediation": "Enable virtualization-based security and Credential Guard on all PAWs and enforce tiered administrative logon restrictions.",
+      "split": "train"
+    },
+    {
+      "id": "os3_029",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "file_permissions",
+      "text": "Production Linux cron job executed by root invokes a script owned by a non-privileged group with group-write permissions enabled",
+      "remediation": "Transfer script ownership to root, remove group and world write bits, and audit scheduled tasks for privilege boundary violations.",
+      "split": "train"
+    },
+    {
+      "id": "os3_030",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "kernel_hardening",
+      "text": "ASLR (kernel.randomize_va_space) is disabled (set to 0) on production Linux application hosts serving external traffic",
+      "remediation": "Set kernel.randomize_va_space to 2 in /etc/sysctl.d/ and reload sysctl parameters to restore full address space layout randomization.",
+      "split": "train"
+    },
+    {
+      "id": "os3_031",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "authentication_policy",
+      "text": "Windows domain password policy allows 6-character passwords with no account lockout threshold enabled for standard or admin accounts",
+      "remediation": "Raise minimum password length to at least 14 characters, enable account lockout thresholds, and require MFA for privileged and remote access.",
+      "split": "train"
+    },
+    {
+      "id": "os3_032",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "container_runtime",
+      "text": "Kubernetes worker nodes run production pods without seccomp profiles or capability dropping, retaining dangerous default Linux capabilities",
+      "remediation": "Apply RuntimeDefault seccomp profiles, drop ALL Linux capabilities by default, and add back only strictly required capabilities.",
+      "split": "train"
+    },
+    {
+      "id": "os3_033",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "audit_logging",
+      "text": "Centralized audit forwarding is disabled on production Linux identity servers and local audit logs are disabled during peak load",
+      "remediation": "Re-enable auditd and forward security logs securely to an immutable central SIEM with buffering and alerting on logging interruptions.",
+      "split": "train"
+    },
+    {
+      "id": "os3_034",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "macos_hardening",
+      "text": "Gatekeeper is disabled globally on managed macOS endpoints allowing execution of unsigned applications from arbitrary sources",
+      "remediation": "Re-enable Gatekeeper via MDM requiring signed and notarized applications from trusted developers and block user overrides.",
+      "split": "train"
+    },
+    {
+      "id": "os3_035",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "local_firewall",
+      "text": "Internal Windows Server hosts allow WinRM HTTP (unencrypted) management connections from the entire corporate user VLAN",
+      "remediation": "Disable unencrypted WinRM HTTP listeners, enforce WinRM over HTTPS with certificate auth, and restrict access to management bastion IPs.",
+      "split": "train"
+    },
+    {
+      "id": "os3_036",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "systemd_hardening",
+      "text": "Network-exposed custom application daemon runs as root without ProtectSystem, PrivateTmp, or NoNewPrivileges restrictions in systemd",
+      "remediation": "Run the daemon under a dedicated unprivileged user and apply systemd sandboxing directives such as NoNewPrivileges, PrivateTmp, and ProtectSystem.",
+      "split": "train"
+    },
+    {
+      "id": "os3_037",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "ssh_hardening",
+      "text": "Production Linux bastion still permits legacy weak SSH ciphers and HMAC algorithms including CBC-mode ciphers and SHA-1 MACs",
+      "remediation": "Restrict sshd_config Ciphers, MACs, and KexAlgorithms to modern AEAD and SHA-2 algorithms per CIS SSH benchmarks and verify with sshd -T.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_038",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "patch_management",
+      "text": "Windows domain member servers are missing high-severity cumulative OS security patches released two months ago",
+      "remediation": "Deploy current Windows cumulative security updates through WSUS or MDM and validate reboot and compliance status automatically.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_039",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "windows_hardening",
+      "text": "SMBv1 legacy protocol remains enabled on internal production Windows servers supporting shared file repositories",
+      "remediation": "Disable SMBv1 across all Windows hosts and servers, require SMBv3 with encryption and signing, and audit legacy client dependencies.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_040",
+      "domain": "os",
+      "label": "finding",
+      "severity": "high",
+      "category": "file_integrity",
+      "text": "No file integrity monitoring agent is deployed on production payment processing servers to detect unauthorized binary or config changes",
+      "remediation": "Deploy and baseline file integrity monitoring covering system binaries, authentication configs, and critical application directories with SIEM alerts.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_041",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "audit_logging",
+      "text": "Local auditd log retention on internal Linux application servers covers only 4 days due to small max_log_file settings and automatic rotation",
+      "remediation": "Increase local audit log size and rotation retention to meet policy (e.g., 30-90 days) and ensure continuous forwarding to central storage.",
+      "split": "train"
+    },
+    {
+      "id": "os3_042",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "umask_policy",
+      "text": "Default system umask is set to 0002 in /etc/profile on internal Linux servers, causing newly created files to be group-writable by default",
+      "remediation": "Configure a stricter default umask of 0027 in /etc/profile, /etc/bashrc, and shell initialization files per CIS Linux guidelines.",
+      "split": "train"
+    },
+    {
+      "id": "os3_043",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "account_hygiene",
+      "text": "Seven dormant local user accounts belonging to departed contractors remain enabled on internal Linux staging hosts",
+      "remediation": "Disable and remove stale local accounts, automate offboarding across host inventory, and run quarterly account recertification reviews.",
+      "split": "train"
+    },
+    {
+      "id": "os3_044",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "time_sync",
+      "text": "Chrony NTP daemon on internal production Linux hosts syncs against unauthenticated public pool servers with drift exceeding 45 seconds",
+      "remediation": "Configure internal redundant NTP servers with authentication enabled (NTS or symmetric keys) and monitor clock skew for log integrity.",
+      "split": "train"
+    },
+    {
+      "id": "os3_045",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "session_management",
+      "text": "Interactive SSH and console sessions on internal Linux servers have no idle timeout configured (ClientAliveInterval and TMOUT unset)",
+      "remediation": "Set ClientAliveInterval to 300 with ClientAliveCountMax 0 in sshd_config and configure shell TMOUT to 900 seconds.",
+      "split": "train"
+    },
+    {
+      "id": "os3_046",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "filesystem_hardening",
+      "text": "Separate /tmp and /var/tmp mount partitions on internal Linux servers lack nodev, nosuid, and noexec mount options",
+      "remediation": "Update /etc/fstab to apply nodev, nosuid, and noexec options on temporary filesystems after validating application compatibility.",
+      "split": "train"
+    },
+    {
+      "id": "os3_047",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "core_dumps",
+      "text": "Core dumps are enabled globally for setuid binaries on internal Linux application hosts without size restrictions",
+      "remediation": "Disable core dumps by setting fs.suid_dumpable = 0 via sysctl and adding hard core 0 in /etc/security/limits.conf.",
+      "split": "train"
+    },
+    {
+      "id": "os3_048",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "password_policy",
+      "text": "Linux PAM password quality configuration allows reuse of the previous 2 passwords and omits dictionary complexity checks",
+      "remediation": "Enforce password history of at least 5-10 previous passwords and configure minimum length and complexity checks via pam_pwquality.",
+      "split": "train"
+    },
+    {
+      "id": "os3_049",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "cron_hardening",
+      "text": "Access to crontab and at scheduling utilities is unrestricted on multi-user internal Linux servers with no cron.allow policy",
+      "remediation": "Create /etc/cron.allow and /etc/at.allow restricted to authorized root/admin accounts and set restrictive permissions (0640).",
+      "split": "train"
+    },
+    {
+      "id": "os3_050",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "service_hygiene",
+      "text": "Legacy unused local services including Avahi mDNS and CUPS printing daemon remain enabled on headless internal Linux server nodes",
+      "remediation": "Disable and mask unnecessary daemons on headless servers and maintain a minimal baseline service profile.",
+      "split": "train"
+    },
+    {
+      "id": "os3_051",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "removable_media",
+      "text": "Corporate Windows workstations permit unrestricted read-write access to unencrypted USB mass storage devices",
+      "remediation": "Restrict removable USB storage via Group Policy or DLP controls, or require BitLocker To Go encryption for approved devices.",
+      "split": "train"
+    },
+    {
+      "id": "os3_052",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "log_permissions",
+      "text": "Application log files under /var/log/app on internal Linux hosts are created with 0644 permissions readable by all local users",
+      "remediation": "Configure log creation permissions and logrotate rules to enforce 0640 owned by the service account and log monitoring group.",
+      "split": "train"
+    },
+    {
+      "id": "os3_053",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "windows_hardening",
+      "text": "Windows PowerShell Script Block logging and transcription are not enabled on internal member servers",
+      "remediation": "Enable PowerShell Module, Script Block, and Transcription logging via Group Policy and forward logs to the central SIEM.",
+      "split": "train"
+    },
+    {
+      "id": "os3_054",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "macos_hardening",
+      "text": "Managed macOS endpoints allow automatic screen lock delays exceeding 30 minutes of inactivity",
+      "remediation": "Enforce an automatic screen lock timeout of 5 to 15 minutes with immediate password requirement via MDM configuration profile.",
+      "split": "train"
+    },
+    {
+      "id": "os3_055",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "kernel_hardening",
+      "text": "Linux kernel sysctl parameter kernel.dmesg_restrict is set to 0 allowing non-privileged local users to view kernel ring buffer messages",
+      "remediation": "Set kernel.dmesg_restrict = 1 in /etc/sysctl.d/ to limit kernel diagnostic logs to privileged users.",
+      "split": "train"
+    },
+    {
+      "id": "os3_056",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "registry_permissions",
+      "text": "Non-standard Windows service registry subkey on an internal server permits write access for the authenticated local Users group",
+      "remediation": "Restrict registry key ACLs to Administrators and SYSTEM only and audit custom service configurations for least privilege.",
+      "split": "train"
+    },
+    {
+      "id": "os3_057",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "package_hygiene",
+      "text": "Compiler toolchains and debugging packages remain installed on internal production Linux web servers outside build pipelines",
+      "remediation": "Remove compilers and unnecessary build utilities from production runtime images and enforce immutable build-to-deploy pipelines.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_058",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "audit_logging",
+      "text": "Windows Security event log maximum size is left at the default 20 MB on internal application servers causing rapid event overwrite",
+      "remediation": "Increase Security event log size per CIS benchmarks (minimum 196 MB or larger) and forward events continuously to a SIEM.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_059",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "ssh_hardening",
+      "text": "SSH server on internal staging Linux hosts allows X11Forwarding and AllowTcpForwarding without operational requirement",
+      "remediation": "Set X11Forwarding no and AllowTcpForwarding no in sshd_config unless explicitly required by a documented service role.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_060",
+      "domain": "os",
+      "label": "finding",
+      "severity": "medium",
+      "category": "account_hygiene",
+      "text": "Service accounts on internal Linux servers have valid login shells (/bin/bash) instead of /usr/sbin/nologin",
+      "remediation": "Change non-interactive service account shells to /usr/sbin/nologin and lock their passwords to prevent interactive logins.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_061",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "banner_policy",
+      "text": "Internal Linux servers lack a standardized legal warning notice in /etc/issue and /etc/issue.net prior to local or SSH login",
+      "remediation": "Configure approved authorized-use warning banners in /etc/issue and /etc/issue.net with 0644 permissions and remove OS version tokens.",
+      "split": "train"
+    },
+    {
+      "id": "os3_062",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "banner_policy",
+      "text": "Default SSH MOTD on internal test servers displays kernel release string and minor distribution version to authenticated users",
+      "remediation": "Customize the MOTD script to omit OS/kernel release strings and display only concise operational contact metadata.",
+      "split": "train"
+    },
+    {
+      "id": "os3_063",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "log_permissions",
+      "text": "Logrotate compression is disabled for archived syslog files under /var/log on internal dev hosts, slightly increasing disk usage",
+      "remediation": "Enable compress and delaycompress options in /etc/logrotate.conf and verify rotation schedules meet retention policy.",
+      "split": "train"
+    },
+    {
+      "id": "os3_064",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "shell_hardening",
+      "text": "Interactive bash history on internal administrative workstations does not include command timestamps via HISTTIMEFORMAT",
+      "remediation": "Configure HISTTIMEFORMAT in /etc/profile.d/ to aid operational troubleshooting while relying on centralized auditd for security logs.",
+      "split": "train"
+    },
+    {
+      "id": "os3_065",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "kernel_hardening",
+      "text": "Sysctl parameter net.ipv4.conf.all.log_martians is unset on internal routed Linux hosts, limiting visibility into unexpected source packets",
+      "remediation": "Enable net.ipv4.conf.all.log_martians = 1 and net.ipv4.conf.default.log_martians = 1 with rate-limited syslog handling.",
+      "split": "train"
+    },
+    {
+      "id": "os3_066",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "macos_hardening",
+      "text": "Managed macOS corporate laptops display full filename extensions disabled by default in Finder preferences",
+      "remediation": "Enable AppleShowAllExtensions via MDM user preference profile to help users distinguish file types.",
+      "split": "train"
+    },
+    {
+      "id": "os3_067",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "windows_hardening",
+      "text": "Windows login screen on internal office workstations displays the last signed-in username",
+      "remediation": "Enable the GPO policy 'Do not display last signed-in' for defense-in-depth user enumeration hygiene.",
+      "split": "train"
+    },
+    {
+      "id": "os3_068",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "service_hygiene",
+      "text": "Non-critical systemd timer for weekly local package cache cleanup is disabled on internal development Linux VMs",
+      "remediation": "Enable standard maintenance timers to keep package caches tidy and reduce unnecessary disk churn.",
+      "split": "train"
+    },
+    {
+      "id": "os3_069",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "file_permissions",
+      "text": "Local README documentation file inside /etc/skel carries slightly permissive 0664 mode instead of 0644",
+      "remediation": "Standardize /etc/skel template file permissions to 0644 owned by root:root.",
+      "split": "train"
+    },
+    {
+      "id": "os3_070",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "ssh_hardening",
+      "text": "SSH server MaxSessions is left at default 10 instead of tightened organizational baseline of 4 on internal admin hosts",
+      "remediation": "Configure MaxSessions 4 in sshd_config if compatible with admin multiplexing workflows.",
+      "split": "train"
+    },
+    {
+      "id": "os3_071",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "banner_policy",
+      "text": "Windows interactive logon caption title is missing the organization identifier on internal kiosk systems",
+      "remediation": "Populate the interactive logon title and message text via Group Policy to align with corporate baseline standards.",
+      "split": "train"
+    },
+    {
+      "id": "os3_072",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "time_sync",
+      "text": "Chrony NTP driftfile resides on a non-standard path without explicit documentation in host configuration management",
+      "remediation": "Standardize driftfile location to the distribution default in configuration management templates for audit consistency.",
+      "split": "train"
+    },
+    {
+      "id": "os3_073",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "package_hygiene",
+      "text": "Three deprecated documentation man-page packages remain installed on an internal hardened Linux build template",
+      "remediation": "Remove optional documentation packages from minimal golden images to keep footprint small and patch tracking clean.",
+      "split": "train"
+    },
+    {
+      "id": "os3_074",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "kernel_hardening",
+      "text": "Kernel sysctl vm.swappiness is left at default 60 on memory-optimized internal Linux database nodes without swap utilization issues",
+      "remediation": "Tune vm.swappiness according to vendor database performance and hardening baseline recommendations.",
+      "split": "train"
+    },
+    {
+      "id": "os3_075",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "audit_logging",
+      "text": "Syslog forwarding on internal staging hosts uses inconsistent timezone formatting (local time vs UTC) across two subnets",
+      "remediation": "Standardize all servers and syslog daemons to emit UTC timestamps for cleaner cross-host event correlation.",
+      "split": "train"
+    },
+    {
+      "id": "os3_076",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "account_hygiene",
+      "text": "Password expiration warning window (PASS_WARN_AGE) is set to 5 days instead of the baseline 7 days on internal Linux hosts",
+      "remediation": "Update PASS_WARN_AGE to 7 in /etc/login.defs to align with the documented internal password policy.",
+      "split": "train"
+    },
+    {
+      "id": "os3_077",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "banner_policy",
+      "text": "System /etc/motd file on internal Linux hosts includes a minor typo in the support contact email alias",
+      "remediation": "Correct the support contact alias in the configuration-managed MOTD template.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_078",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "filesystem_hardening",
+      "text": "Unused mount point directory under /mnt/legacy remains present as an empty root-owned folder on internal app servers",
+      "remediation": "Remove obsolete empty mount point directories from server provisioning templates during routine cleanup.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_079",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "ssh_hardening",
+      "text": "SSH LoginGraceTime is set to 120 seconds rather than the recommended 60 seconds on internal jump hosts",
+      "remediation": "Lower LoginGraceTime to 60 in sshd_config to match CIS baseline recommendations.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_080",
+      "domain": "os",
+      "label": "finding",
+      "severity": "low",
+      "category": "windows_hardening",
+      "text": "Windows File Explorer on managed office laptops hides known file extensions by default",
+      "remediation": "Configure Group Policy to display file extensions for all users as a low-friction phishing awareness control.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_081",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "ssh_hardening",
+      "text": "Production Linux bastion enforces SSH key-only authentication with MFA, PermitRootLogin no, modern AEAD ciphers, and LoginGraceTime 60",
+      "remediation": "No action required. Continue monitoring sshd configuration drift via automated compliance checks.",
+      "split": "train"
+    },
+    {
+      "id": "os3_082",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "mac_controls",
+      "text": "SELinux is running in enforcing mode with targeted policy across all production Linux web servers and zero unapproved denials",
+      "remediation": "No action required. Retain enforcing mode and periodically review SELinux policy updates during OS upgrades.",
+      "split": "train"
+    },
+    {
+      "id": "os3_083",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "disk_encryption",
+      "text": "All production database volumes use LUKS2 full-disk encryption with KMS-backed key management and documented rotation schedules",
+      "remediation": "No action required. Verify encryption status on newly provisioned volumes during infrastructure compliance scans.",
+      "split": "train"
+    },
+    {
+      "id": "os3_084",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "audit_logging",
+      "text": "auditd runs continuously on all production Linux hosts with immutable rules and TLS-encrypted forwarding to a central SIEM",
+      "remediation": "No action required. Periodically validate SIEM ingestion lag and test alerting pipelines.",
+      "split": "train"
+    },
+    {
+      "id": "os3_085",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "container_isolation",
+      "text": "Kubernetes worker nodes enforce restricted Pod Security Standards, non-root containers, read-only root filesystems, and RuntimeDefault seccomp",
+      "remediation": "No action required. Maintain admission controller policies to prevent non-compliant deployments.",
+      "split": "train"
+    },
+    {
+      "id": "os3_086",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "windows_hardening",
+      "text": "Windows Server fleet enforces Credential Guard, SMBv3 encryption, LAPS for local admin rotation, and PowerShell Script Block logging",
+      "remediation": "No action required. Continue regular GPO compliance audits and baseline verification.",
+      "split": "train"
+    },
+    {
+      "id": "os3_087",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "patch_management",
+      "text": "Automated patch management deploys critical and high OS security updates within 7 days with 99.8% fleet compliance confirmed",
+      "remediation": "No action required. Keep exception tracking current for maintenance-window systems.",
+      "split": "train"
+    },
+    {
+      "id": "os3_088",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "macos_hardening",
+      "text": "Corporate macOS laptops have FileVault, Gatekeeper, System Integrity Protection, and 5-minute screen lock enforced by MDM",
+      "remediation": "No action required. Continue monitoring MDM compliance dashboards and key escrow health.",
+      "split": "train"
+    },
+    {
+      "id": "os3_089",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "file_permissions",
+      "text": "/etc/shadow is 0640 root:shadow, /etc/sudoers is 0440 root:root, and default umask is configured to 0027 across production Linux servers",
+      "remediation": "No action required. Maintain baseline checks via configuration management.",
+      "split": "train"
+    },
+    {
+      "id": "os3_090",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "local_firewall",
+      "text": "Host-based nftables firewall runs in default-deny inbound mode allowing only explicitly approved service and monitoring ports",
+      "remediation": "No action required. Review firewall rules periodically alongside service inventory updates.",
+      "split": "train"
+    },
+    {
+      "id": "os3_091",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "kernel_hardening",
+      "text": "Production Linux nodes enforce kernel.randomize_va_space=2, kernel.kptr_restrict=2, kernel.dmesg_restrict=1, and fs.suid_dumpable=0",
+      "remediation": "No action required. Re-verify sysctl baselines after kernel upgrades.",
+      "split": "train"
+    },
+    {
+      "id": "os3_092",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "endpoint_security",
+      "text": "Tamper-protected EDR agent is active and healthy on 100% of production Windows and Linux endpoints with current detection signatures",
+      "remediation": "No action required. Continue tracking agent heartbeat metrics in the SOC dashboard.",
+      "split": "train"
+    },
+    {
+      "id": "os3_093",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "boot_security",
+      "text": "Production hypervisor hosts enforce UEFI Secure Boot and signed kernel module verification with audited out-of-band console access",
+      "remediation": "No action required. Validate boot attestation status during hardware lifecycle checks.",
+      "split": "train"
+    },
+    {
+      "id": "os3_094",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "time_sync",
+      "text": "All internal servers synchronize UTC time against redundant internal NTS-authenticated NTP stratum servers with sub-second drift",
+      "remediation": "No action required. Maintain automated alerting on NTP peer loss or drift anomalies.",
+      "split": "train"
+    },
+    {
+      "id": "os3_095",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "account_security",
+      "text": "No unauthorized UID 0 accounts exist, stale user accounts are removed automatically during offboarding, and service accounts use nologin shells",
+      "remediation": "No action required. Continue quarterly access recertification reviews.",
+      "split": "train"
+    },
+    {
+      "id": "os3_096",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "systemd_hardening",
+      "text": "Custom production daemons execute under dedicated non-root accounts with ProtectSystem=strict, PrivateTmp=yes, and NoNewPrivileges=yes",
+      "remediation": "No action required. Carry forward systemd sandboxing templates to new services.",
+      "split": "train"
+    },
+    {
+      "id": "os3_097",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "file_integrity",
+      "text": "File integrity monitoring covers /etc, system binaries, and critical application configs with daily baseline attestation reports",
+      "remediation": "No action required. Update approved baselines through change management after planned updates.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_098",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "windows_uac",
+      "text": "Corporate Windows workstations run with UAC enabled at maximum prompt level and standard users lack standing local administrator rights",
+      "remediation": "No action required. Continue auditing just-in-time elevation approvals.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_099",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "filesystem_hardening",
+      "text": "Separate /tmp, /var/tmp, and /dev/shm mounts enforce nodev, nosuid, and noexec options across hardened production Linux hosts",
+      "remediation": "No action required. Maintain mount option verification in automated CIS benchmarks.",
+      "split": "eval"
+    },
+    {
+      "id": "os3_100",
+      "domain": "os",
+      "label": "benign",
+      "severity": "info",
+      "category": "banner_policy",
+      "text": "All production hosts present standardized authorized-use warning banners without leaking OS version or internal topology details",
+      "remediation": "No action required. Review banner wording annually with legal and security governance.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_001",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "exposure",
+      "text": "Production MongoDB database cluster on TCP port 27017 is reachable from 0.0.0.0/0 with authentication disabled",
+      "remediation": "Enable MongoDB authentication and TLS, restrict ingress to private application subnets, and remove public IP exposure immediately.",
+      "split": "train"
+    },
+    {
+      "id": "net3_002",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "exposure",
+      "text": "Unauthenticated Elasticsearch production cluster port 9200 containing customer logs is exposed directly to the public internet",
+      "remediation": "Block external port 9200 ingress, enable TLS and RBAC authentication, and route internal access through an authenticated proxy.",
+      "split": "train"
+    },
+    {
+      "id": "net3_003",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "remote_access",
+      "text": "Production Windows domain controller RDP port 3389 is exposed directly to the public internet without VPN, RD Gateway, or MFA",
+      "remediation": "Remove public port forwarding for RDP, require MFA-protected VPN or bastion access, and enforce Network Level Authentication.",
+      "split": "train"
+    },
+    {
+      "id": "net3_004",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "firewall_policy",
+      "text": "Cloud perimeter firewall contains an active default-allow rule permitting inbound any-source any-port traffic to the production database subnet",
+      "remediation": "Remove overly permissive inbound rules and implement explicit default-deny policies scoped to required application ports and subnets.",
+      "split": "train"
+    },
+    {
+      "id": "net3_005",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "exposure",
+      "text": "Kubernetes API server management port 6443 is exposed to 0.0.0.0/0 allowing anonymous system discovery and unencrypted admin probing",
+      "remediation": "Restrict API server access to private management networks or allowlisted bastion CIDRs, disable anonymous auth, and require strong client auth.",
+      "split": "train"
+    },
+    {
+      "id": "net3_006",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "smb_security",
+      "text": "External perimeter firewall allows inbound TCP 445 SMB traffic from the public internet directly to internal corporate file servers",
+      "remediation": "Block inbound and outbound TCP 445 at the perimeter firewall and provide remote file access only over encrypted VPN or managed cloud gateways.",
+      "split": "train"
+    },
+    {
+      "id": "net3_007",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "legacy_protocol",
+      "text": "Core production network routers expose unencrypted Telnet port 23 management interface directly to external WAN subnets",
+      "remediation": "Disable Telnet on all network devices, enforce SSHv2 with key-based authentication and MFA, and isolate management planes to dedicated VLANs.",
+      "split": "train"
+    },
+    {
+      "id": "net3_008",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "exposure",
+      "text": "Unauthenticated Memcached server on UDP/TCP port 11211 is exposed on a public IP address risking both data exposure and amplification abuse",
+      "remediation": "Bind Memcached to localhost or private application interfaces, enable SASL authentication where supported, and block port 11211 externally.",
+      "split": "train"
+    },
+    {
+      "id": "net3_009",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "wireless_security",
+      "text": "Corporate production Wi-Fi SSID uses open unencrypted authentication and bridges directly onto the internal server VLAN",
+      "remediation": "Disable open access on corporate SSIDs, deploy WPA3-Enterprise (802.1X) with certificate auth, and segment guest Wi-Fi onto an isolated VLAN.",
+      "split": "train"
+    },
+    {
+      "id": "net3_010",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "vpn_security",
+      "text": "Remote access VPN gateway permits single-factor password-only logins with split tunneling disabled restrictions and full flat LAN access",
+      "remediation": "Require phishing-resistant MFA on VPN gateways, enforce least-privilege per-role network ACLs, and rotate shared gateway secrets.",
+      "split": "train"
+    },
+    {
+      "id": "net3_011",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "exposure",
+      "text": "Out-of-band server BMC/IPMI management interfaces are directly reachable from the public internet with vendor default configuration",
+      "remediation": "Isolate BMC/IPMI interfaces on a non-routable management VLAN behind a hardened VPN bastion, patch firmware, and rotate all default credentials.",
+      "split": "train"
+    },
+    {
+      "id": "net3_012",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "snmp_security",
+      "text": "Internet-facing perimeter firewall responds to SNMPv2c read-write requests using default private community string",
+      "remediation": "Disable SNMPv1/v2c on network devices, block SNMP at the external perimeter, and migrate monitoring to authenticated, encrypted SNMPv3.",
+      "split": "train"
+    },
+    {
+      "id": "net3_013",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "dns_security",
+      "text": "Public authoritative DNS servers permit open recursive queries from any internet source IP address",
+      "remediation": "Disable recursion on authoritative DNS servers and restrict recursive resolvers exclusively to trusted internal client networks.",
+      "split": "train"
+    },
+    {
+      "id": "net3_014",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "tls_configuration",
+      "text": "External payment API gateway disables TLS termination completely and accepts unencrypted HTTP requests carrying bearer tokens",
+      "remediation": "Enforce TLS 1.2/1.3 exclusively on all external API endpoints, redirect or reject plaintext HTTP, and enable HSTS.",
+      "split": "train"
+    },
+    {
+      "id": "net3_015",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "segmentation",
+      "text": "Public DMZ web subnet has unrestricted bidirectional routing to the internal Active Directory and payment processing subnets",
+      "remediation": "Enforce stateful firewall segmentation between DMZ and internal zones permitting only explicit narrow application flows.",
+      "split": "train"
+    },
+    {
+      "id": "net3_016",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "ipv6_security",
+      "text": "Perimeter firewall enforces IPv4 deny rules strictly while leaving the dual-stack IPv6 production database interface completely unfiltered",
+      "remediation": "Mirror all perimeter and host firewall controls across IPv6 interfaces and disable IPv6 wherever it is not actively managed.",
+      "split": "train"
+    },
+    {
+      "id": "net3_017",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "exposure",
+      "text": "Production etcd cluster client port 2379 is accessible from external networks without mutual TLS client authentication",
+      "remediation": "Bind etcd to private internal addresses, require mutual TLS for all client and peer traffic, and block external access at the firewall.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_018",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "firewall_policy",
+      "text": "Production cloud VPC NAT and firewall gateway permits unrestricted outbound traffic to all external destinations with zero egress logging",
+      "remediation": "Implement egress filtering allowlists for required dependencies and enable flow and DNS egress logging to detect anomalous outbound connections.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_019",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "exposure",
+      "text": "Internal Microsoft SQL Server port 1433 is published directly on a public static IP address with no VPN or IP allowlist",
+      "remediation": "Remove public IP exposure for SQL Server, place database tiers in private subnets, and enforce encrypted authenticated connections.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_020",
+      "domain": "network",
+      "label": "finding",
+      "severity": "critical",
+      "category": "bastion_access",
+      "text": "Cloud bastion host exposes SSH directly to 0.0.0.0/0 with no MFA, no session recording, and unrestricted lateral SSH access to all VPCs",
+      "remediation": "Restrict bastion access via identity-aware proxy or VPN with MFA, enable session logging, and scope outbound SSH to approved targets.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_021",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "tls_configuration",
+      "text": "Production customer-facing load balancer negotiates deprecated TLS 1.0 and TLS 1.1 protocols alongside weak RC4 and 3DES ciphers",
+      "remediation": "Disable TLS 1.0, TLS 1.1, and legacy ciphers on load balancers; enforce TLS 1.2/1.3 with modern forward-secret AEAD cipher suites.",
+      "split": "train"
+    },
+    {
+      "id": "net3_022",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "snmp_security",
+      "text": "Internal distribution switches accept SNMPv1 and SNMPv2c polling using the default public read-only community string across user VLANs",
+      "remediation": "Upgrade switch telemetry to SNMPv3 with authentication and privacy encryption and restrict polling access to monitoring server IPs.",
+      "split": "train"
+    },
+    {
+      "id": "net3_023",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "remote_access",
+      "text": "Internal RDP management ports are reachable across all corporate workstation VLANs without jump-host restriction or MFA",
+      "remediation": "Restrict RDP access to dedicated administrative jump hosts protected by MFA and enforce Network Level Authentication.",
+      "split": "train"
+    },
+    {
+      "id": "net3_024",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "smb_security",
+      "text": "Internal corporate network switches and servers allow unsigned SMBv2 sessions enabling unverified traffic modification between hosts",
+      "remediation": "Enforce SMB signing and SMBv3 encryption via Group Policy across domain servers and workstations.",
+      "split": "train"
+    },
+    {
+      "id": "net3_025",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "dns_security",
+      "text": "Internal authoritative DNS servers allow unrestricted zone transfers (AXFR) to any IP address on the corporate network",
+      "remediation": "Restrict DNS zone transfers strictly to authorized secondary DNS servers and protect transfers with TSIG authentication.",
+      "split": "train"
+    },
+    {
+      "id": "net3_026",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "vpn_security",
+      "text": "Site-to-site IPsec VPN tunnel between cloud VPC and branch office negotiates legacy IKEv1 with weak 3DES and SHA-1 proposals",
+      "remediation": "Upgrade VPN tunnels to IKEv2 using AES-256-GCM, SHA-256/384, and modern Diffie-Hellman groups (Group 14 or higher).",
+      "split": "train"
+    },
+    {
+      "id": "net3_027",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "wireless_security",
+      "text": "Branch office corporate wireless network relies on a single shared WPA2-PSK passphrase known by employees and contractors",
+      "remediation": "Migrate corporate Wi-Fi to WPA2/WPA3-Enterprise (802.1X) with per-user identity or device certificates and rotate shared keys immediately.",
+      "split": "train"
+    },
+    {
+      "id": "net3_028",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "certificate_management",
+      "text": "Internal production microservice API uses an expired TLS certificate with clients configured to skip certificate verification",
+      "remediation": "Renew and automate TLS certificate lifecycle management and re-enable strict certificate validation across all service clients.",
+      "split": "train"
+    },
+    {
+      "id": "net3_029",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "legacy_protocol",
+      "text": "Internal monitoring jobs connect to legacy storage devices over plaintext FTP transmitting operational credentials unencrypted",
+      "remediation": "Replace plaintext FTP with SFTP or FTPS using strong TLS and rotate any credentials transmitted over unencrypted channels.",
+      "split": "train"
+    },
+    {
+      "id": "net3_030",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "egress_filtering",
+      "text": "Production application servers have unrestricted outbound egress to arbitrary internet ports including legacy remote admin protocols",
+      "remediation": "Restrict outbound egress via firewall allowlists or authenticated egress proxies scoped to approved API endpoints and repositories.",
+      "split": "train"
+    },
+    {
+      "id": "net3_031",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "ids_ips",
+      "text": "Network IDS/IPS sensors on the production DMZ perimeter operate in disabled mode with stale signatures from over six months ago",
+      "remediation": "Enable IDS/IPS inspection with automated signature updates and route high-severity alerts to the SOC triage workflow.",
+      "split": "train"
+    },
+    {
+      "id": "net3_032",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "proxy_waf",
+      "text": "Internet-facing web application tier bypasses the configured cloud WAF because the origin load balancer accepts direct public traffic",
+      "remediation": "Restrict origin load balancer ingress exclusively to WAF provider IP ranges or private origins so all external traffic is inspected.",
+      "split": "train"
+    },
+    {
+      "id": "net3_033",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "segmentation",
+      "text": "Flat corporate LAN allows IoT printers and badge readers to initiate connections directly to internal HR and finance server subnets",
+      "remediation": "Place IoT and peripheral devices on dedicated isolated VLANs with strict ACLs denying lateral access to corporate server zones.",
+      "split": "train"
+    },
+    {
+      "id": "net3_034",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "remote_access",
+      "text": "Internal network management web consoles for routers and switches run over plaintext HTTP on the corporate office VLAN",
+      "remediation": "Disable plaintext HTTP management interfaces, enable HTTPS with valid certificates, and restrict access to a dedicated management VLAN.",
+      "split": "train"
+    },
+    {
+      "id": "net3_035",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "ddos_protection",
+      "text": "Public-facing production API edge has no rate limiting or DDoS protection profile configured upstream of origin servers",
+      "remediation": "Deploy upstream DDoS mitigation and edge rate limiting rules tailored to API traffic baselines with automated anomaly alerting.",
+      "split": "train"
+    },
+    {
+      "id": "net3_036",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "firewall_policy",
+      "text": "Internal production LDAP directory service accepts unencrypted simple binds on TCP 389 across multiple office subnets",
+      "remediation": "Enforce LDAPS (TCP 636) or StartTLS with channel binding and reject unencrypted simple authentication binds.",
+      "split": "train"
+    },
+    {
+      "id": "net3_037",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "tls_configuration",
+      "text": "Public VPN portal uses a self-signed TLS certificate causing users to habitually bypass browser trust warnings",
+      "remediation": "Replace self-signed certificates on external portals with certificates issued by a publicly trusted CA using automated renewal.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_038",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "network_monitoring",
+      "text": "VPC Flow Logs and perimeter firewall deny logs are disabled across production cloud accounts eliminating network visibility",
+      "remediation": "Enable VPC Flow Logs and perimeter firewall logging across all production networks with centralized SIEM retention.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_039",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "segmentation",
+      "text": "Non-production development and staging networks share unrestricted bidirectional routing with production Kubernetes worker subnets",
+      "remediation": "Enforce strict environment segmentation isolating dev/staging VPCs from production networks with zero implicit routing.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_040",
+      "domain": "network",
+      "label": "finding",
+      "severity": "high",
+      "category": "ntp_security",
+      "text": "Internal core routers expose NTP mode 6/7 management queries to untrusted external subnets",
+      "remediation": "Restrict NTP daemon access controls to prevent external monitoring queries and permit synchronization only from authorized peers.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_041",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "segmentation",
+      "text": "Development and staging environments lack internal micro-segmentation allowing staging web apps to reach staging databases across unrelated teams",
+      "remediation": "Apply least-privilege subnet ACLs and security groups separating team workloads even within non-production environments.",
+      "split": "train"
+    },
+    {
+      "id": "net3_042",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "ntp_security",
+      "text": "Internal office switches synchronize time via unauthenticated NTP over the corporate LAN",
+      "remediation": "Enable NTP authentication between internal stratum servers and network infrastructure devices.",
+      "split": "train"
+    },
+    {
+      "id": "net3_043",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "dns_security",
+      "text": "Public corporate domains do not have DNSSEC signing enabled to validate DNS response integrity",
+      "remediation": "Enable DNSSEC signing on authoritative public DNS zones and publish DS records at the domain registrar.",
+      "split": "train"
+    },
+    {
+      "id": "net3_044",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "network_monitoring",
+      "text": "Internal DNS resolver logs are retained for only 24 hours on local appliances without forwarding to central security analytics",
+      "remediation": "Forward internal DNS query logs to centralized SIEM storage with retention aligned to incident investigation policy.",
+      "split": "train"
+    },
+    {
+      "id": "net3_045",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "firewall_policy",
+      "text": "Perimeter firewall contains 14 redundant and shadowed legacy allow rules referencing decommissioned IP ranges",
+      "remediation": "Perform firewall rulebase hygiene review, remove shadowed or obsolete rules, and require expiry dates on temporary exceptions.",
+      "split": "train"
+    },
+    {
+      "id": "net3_046",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "tls_configuration",
+      "text": "External TLS endpoints omit OCSP stapling and use a 2048-bit RSA certificate without modern ECDSA fallback configured",
+      "remediation": "Enable OCSP stapling for improved revocation reliability and consider ECDSA P-256 certificates where supported by clients.",
+      "split": "train"
+    },
+    {
+      "id": "net3_047",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "proxy_waf",
+      "text": "Cloud WAF operates in count/detection-only mode for core managed rule sets after initial rollout three months ago",
+      "remediation": "Review false-positive logs from count mode, tune exceptions narrowly, and transition validated WAF rules to blocking mode.",
+      "split": "train"
+    },
+    {
+      "id": "net3_048",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "wireless_security",
+      "text": "Corporate guest Wi-Fi VLAN lacks client-to-client isolation allowing guest devices on the same AP to communicate directly",
+      "remediation": "Enable wireless client isolation on guest SSIDs and restrict guest egress strictly to standard web ports.",
+      "split": "train"
+    },
+    {
+      "id": "net3_049",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "ipv6_security",
+      "text": "Internal branch LAN switches lack IPv6 Router Advertisement Guard allowing rogue local devices to advertise route changes",
+      "remediation": "Enable RA Guard and DHCPv6 snooping on access-layer switches where IPv6 is deployed.",
+      "split": "train"
+    },
+    {
+      "id": "net3_050",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "certificate_management",
+      "text": "Internal service TLS certificates are issued with 3-year validity periods and lack automated expiration alerting",
+      "remediation": "Shorten internal certificate lifetimes to 1 year or less and implement automated renewal with 30-day expiry alerts.",
+      "split": "train"
+    },
+    {
+      "id": "net3_051",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "network_monitoring",
+      "text": "East-west internal microservice traffic lacks NetFlow sampling on core VPC transit gateways",
+      "remediation": "Enable flow logging on transit gateways and core switches to monitor east-west communication patterns.",
+      "split": "train"
+    },
+    {
+      "id": "net3_052",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "dns_security",
+      "text": "External DNS email posture includes SPF soft-fail (~all) and DMARC policy set to p=none without planned enforcement",
+      "remediation": "Audit authorized mail senders via DMARC aggregate reports and progress policy to p=quarantine or p=reject.",
+      "split": "train"
+    },
+    {
+      "id": "net3_053",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "vpn_security",
+      "text": "Remote access VPN sessions permit 72-hour maximum session duration without requiring periodic MFA re-authentication",
+      "remediation": "Shorten maximum VPN session lifetime to 12-24 hours and require re-authentication with MFA upon expiration.",
+      "split": "train"
+    },
+    {
+      "id": "net3_054",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "firewall_policy",
+      "text": "Temporary outbound firewall exception for vendor patch download remains open 45 days past its approved change window",
+      "remediation": "Revoke expired temporary firewall rules and implement automated expiration checks tied to change tickets.",
+      "split": "train"
+    },
+    {
+      "id": "net3_055",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "legacy_protocol",
+      "text": "Internal branch routers retain unused CDP/LLDP neighbor discovery broadcasting on untrusted edge ports",
+      "remediation": "Disable CDP/LLDP on external-facing and untrusted access ports while retaining only where required for VoIP/topology.",
+      "split": "train"
+    },
+    {
+      "id": "net3_056",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "ddos_protection",
+      "text": "Edge rate-limiting thresholds on public login APIs are configured with generous burst limits lacking per-IP anomaly alerts",
+      "remediation": "Tune rate-limiting thresholds to realistic user traffic patterns and configure SOC alerts on sustained throttling spikes.",
+      "split": "train"
+    },
+    {
+      "id": "net3_057",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "egress_filtering",
+      "text": "Internal developer laptops on the office VLAN bypass corporate DNS resolvers and query third-party public DNS directly",
+      "remediation": "Restrict outbound port 53/853 to corporate DNS resolvers to preserve DNS security filtering and telemetry visibility.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_058",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "ids_ips",
+      "text": "Internal IDS sensor covers only 60% of production VPC subnets after recent cloud region expansion",
+      "remediation": "Deploy mirrored traffic or agent-based network telemetry across newly provisioned subnets to restore full coverage.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_059",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "bastion_access",
+      "text": "Internal SSH bastion records connection metadata but lacks full session command auditing for privileged admin tasks",
+      "remediation": "Enable SSH session recording or privileged command audit forwarding to immutable central storage.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_060",
+      "domain": "network",
+      "label": "finding",
+      "severity": "medium",
+      "category": "smb_security",
+      "text": "Legacy NetBIOS over TCP/IP remains enabled on internal corporate DHCP scopes despite full DNS resolution availability",
+      "remediation": "Disable NetBIOS over TCP/IP and LLMNR via DHCP/GPO to reduce unnecessary local broadcast name resolution.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_061",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "dns_security",
+      "text": "Non-critical public marketing subdomain uses a very low 30-second DNS TTL increasing resolver query volume marginally",
+      "remediation": "Raise DNS TTL for static marketing records to 300-3600 seconds to improve caching efficiency.",
+      "split": "train"
+    },
+    {
+      "id": "net3_062",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "exposure",
+      "text": "Internal reverse proxy exposes a generic server product header without minor patch version string on internal-only error pages",
+      "remediation": "Suppress unnecessary server identification headers in proxy configuration to maintain minimal disclosure hygiene.",
+      "split": "train"
+    },
+    {
+      "id": "net3_063",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "network_monitoring",
+      "text": "Perimeter firewall rule descriptions omit ticketing reference IDs on four approved low-risk monitoring rules",
+      "remediation": "Annotate all firewall rules with owner and change-ticket references to streamline future audits.",
+      "split": "train"
+    },
+    {
+      "id": "net3_064",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "tls_configuration",
+      "text": "TLS session ticket key rotation interval on internal load balancers is set to 48 hours rather than the baseline 24 hours",
+      "remediation": "Shorten TLS session ticket key rotation to 24 hours or less to align with internal cryptographic hygiene guidelines.",
+      "split": "train"
+    },
+    {
+      "id": "net3_065",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "dns_security",
+      "text": "Public secondary DNS records lack CAA resource records specifying which certificate authorities may issue certificates",
+      "remediation": "Publish CAA records on public domains restricting certificate issuance to approved CAs.",
+      "split": "train"
+    },
+    {
+      "id": "net3_066",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "wireless_security",
+      "text": "Corporate guest Wi-Fi captive portal displays an outdated copyright year and lacks a link to the acceptable use policy",
+      "remediation": "Update the captive portal branding and link the current acceptable use policy.",
+      "split": "train"
+    },
+    {
+      "id": "net3_067",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "firewall_policy",
+      "text": "Cloud security group naming convention varies across two sandbox VPCs making automated inventory reviews slightly harder",
+      "remediation": "Standardize security group naming and tagging conventions across all cloud accounts and environments.",
+      "split": "train"
+    },
+    {
+      "id": "net3_068",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "legacy_protocol",
+      "text": "Internal branch router accepts ICMP timestamp requests from adjacent trusted corporate subnets",
+      "remediation": "Filter non-essential ICMP message types where operational diagnostics do not require them.",
+      "split": "train"
+    },
+    {
+      "id": "net3_069",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "ntp_security",
+      "text": "Non-critical lab switches poll only two internal NTP servers instead of the recommended minimum of three for quorum resilience",
+      "remediation": "Add a third redundant internal NTP peer to lab switch configurations.",
+      "split": "train"
+    },
+    {
+      "id": "net3_070",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "network_monitoring",
+      "text": "NetFlow exporter on internal staging switch sends records every 15 minutes instead of the standard 5-minute active timeout",
+      "remediation": "Adjust NetFlow active timeout to 5 minutes for consistent telemetry granularity across environments.",
+      "split": "train"
+    },
+    {
+      "id": "net3_071",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "certificate_management",
+      "text": "Internal CA certificate transparency monitoring note is missing from the runbook for a non-critical dev proxy",
+      "remediation": "Update internal PKI documentation to reflect certificate issuance monitoring steps for all proxies.",
+      "split": "train"
+    },
+    {
+      "id": "net3_072",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "proxy_waf",
+      "text": "Default WAF block page returns an unstyled HTML response without a support correlation ID for users",
+      "remediation": "Customize the WAF block page to include a non-sensitive request correlation ID to streamline legitimate support inquiries.",
+      "split": "train"
+    },
+    {
+      "id": "net3_073",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "segmentation",
+      "text": "Network architecture diagram for an internal QA VLAN omits a recently added read-only metrics collector subnet",
+      "remediation": "Update network documentation and asset inventory maps to accurately reflect current subnet topology.",
+      "split": "train"
+    },
+    {
+      "id": "net3_074",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "exposure",
+      "text": "Internal SNMPv3 monitoring banner includes switch rack location metadata visible after authentication",
+      "remediation": "Review whether physical rack strings are operationally needed and keep post-auth descriptions minimal.",
+      "split": "train"
+    },
+    {
+      "id": "net3_075",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "vpn_security",
+      "text": "VPN client split-exclude list includes one deprecated public CDN IP prefix no longer in active use",
+      "remediation": "Remove obsolete prefixes from VPN routing profiles during the next scheduled configuration update.",
+      "split": "train"
+    },
+    {
+      "id": "net3_076",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "ddos_protection",
+      "text": "Edge CDN caching headers on public static CSS assets omit stale-while-revalidate directives for minor traffic smoothing",
+      "remediation": "Add recommended caching directives to static public assets to optimize edge offload.",
+      "split": "train"
+    },
+    {
+      "id": "net3_077",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "dns_security",
+      "text": "Internal reverse DNS PTR record is missing for two newly provisioned non-production metrics hosts",
+      "remediation": "Add forward-confirmed reverse DNS PTR records to simplify operational log triage.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_078",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "firewall_policy",
+      "text": "Outbound firewall logging on an isolated lab subnet uses summary counters rather than per-flow allow logs",
+      "remediation": "Enable per-flow logging on lab subnets if required by future compliance scope.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_079",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "tls_configuration",
+      "text": "Internal staging API supports TLS 1.3 and TLS 1.2 cleanly, but lists TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384 at the lowest preference slot",
+      "remediation": "Remove legacy CBC cipher fallback from staging TLS policies to match production AEAD-only profiles.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_080",
+      "domain": "network",
+      "label": "finding",
+      "severity": "low",
+      "category": "network_monitoring",
+      "text": "Switch syslog facility code uses local0 instead of the standardized local4 defined in the network operations guide",
+      "remediation": "Standardize syslog facility codes in device provisioning templates.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_081",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "tls_configuration",
+      "text": "External production API load balancers enforce TLS 1.2/1.3 only with AEAD forward-secret ciphers, HSTS, OCSP stapling, and automated certificate renewal",
+      "remediation": "No action required. Continue automated TLS posture monitoring and expiry alerting.",
+      "split": "train"
+    },
+    {
+      "id": "net3_082",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "firewall_policy",
+      "text": "Perimeter firewalls operate in strict default-deny mode with documented, ticket-referenced allow rules and automated expiry audits",
+      "remediation": "No action required. Retain quarterly rulebase recertification reviews.",
+      "split": "train"
+    },
+    {
+      "id": "net3_083",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "segmentation",
+      "text": "Production, staging, corporate user, guest Wi-Fi, and IoT subnets are fully isolated via stateful firewalls with least-privilege ACLs",
+      "remediation": "No action required. Re-validate segmentation rules whenever new VLANs or VPCs are added.",
+      "split": "train"
+    },
+    {
+      "id": "net3_084",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "exposure",
+      "text": "All production databases and caches reside in private non-routable subnets with no public IP addresses and mutual TLS enforcement",
+      "remediation": "No action required. Continue automated cloud posture checks for unintended public exposure.",
+      "split": "train"
+    },
+    {
+      "id": "net3_085",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "snmp_security",
+      "text": "Network infrastructure telemetry uses SNMPv3 with SHA-256 authentication and AES encryption restricted to internal collector IPs",
+      "remediation": "No action required. Rotate SNMPv3 credentials per scheduled maintenance policy.",
+      "split": "train"
+    },
+    {
+      "id": "net3_086",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "vpn_security",
+      "text": "Remote access VPN requires phishing-resistant MFA, device posture checks, IKEv2 AES-256-GCM encryption, and per-role ACLs",
+      "remediation": "No action required. Keep gateway firmware patched and review session logs regularly.",
+      "split": "train"
+    },
+    {
+      "id": "net3_087",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "wireless_security",
+      "text": "Corporate Wi-Fi enforces WPA3-Enterprise with 802.1X certificate authentication while guest Wi-Fi uses client isolation on a separate VLAN",
+      "remediation": "No action required. Continue periodic wireless rogue-AP scanning.",
+      "split": "train"
+    },
+    {
+      "id": "net3_088",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "dns_security",
+      "text": "Public domains enforce DNSSEC, CAA records, DMARC p=reject, and authoritative servers disable recursion and restrict AXFR with TSIG",
+      "remediation": "No action required. Monitor DMARC aggregate reports and DNSSEC key rollovers.",
+      "split": "train"
+    },
+    {
+      "id": "net3_089",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "network_monitoring",
+      "text": "VPC Flow Logs, firewall deny logs, and internal DNS query logs forward continuously to a centralized SIEM with 180-day searchable retention",
+      "remediation": "No action required. Maintain ingestion health alerts across all cloud regions.",
+      "split": "train"
+    },
+    {
+      "id": "net3_090",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "proxy_waf",
+      "text": "All external web traffic routes through an active blocking-mode WAF and origin load balancers accept ingress only from authenticated edge IPs",
+      "remediation": "No action required. Review tuned rule exceptions quarterly.",
+      "split": "train"
+    },
+    {
+      "id": "net3_091",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "bastion_access",
+      "text": "Administrative access to production VPCs passes exclusively through an MFA-protected identity-aware bastion with full session recording",
+      "remediation": "No action required. Audit bastion access role assignments quarterly.",
+      "split": "train"
+    },
+    {
+      "id": "net3_092",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "egress_filtering",
+      "text": "Production workload subnets restrict outbound egress through allowlisted proxies with full TLS SNI and DNS telemetry logging",
+      "remediation": "No action required. Update egress allowlists solely via reviewed change requests.",
+      "split": "train"
+    },
+    {
+      "id": "net3_093",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "smb_security",
+      "text": "SMBv1 and NetBIOS are disabled domain-wide; all internal file shares require SMBv3 encryption and mandatory message signing",
+      "remediation": "No action required. Maintain GPO baseline enforcement checks.",
+      "split": "train"
+    },
+    {
+      "id": "net3_094",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "ids_ips",
+      "text": "Active inline IPS sensors inspect perimeter and DMZ traffic with daily automated signature updates and SOC escalation playbooks",
+      "remediation": "No action required. Continue tuning high-volume informational rules.",
+      "split": "train"
+    },
+    {
+      "id": "net3_095",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "ipv6_security",
+      "text": "Dual-stack IPv6 firewall policies mirror IPv4 controls completely and access switches enforce RA Guard and DHCPv6 snooping",
+      "remediation": "No action required. Keep dual-stack policy parity in infrastructure-as-code tests.",
+      "split": "train"
+    },
+    {
+      "id": "net3_096",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "certificate_management",
+      "text": "Automated PKI issues short-lived 90-day TLS certificates with strict client verification and 30-day renewal monitoring alerts",
+      "remediation": "No action required. Validate automated renewal pipelines during disaster recovery tests.",
+      "split": "train"
+    },
+    {
+      "id": "net3_097",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "ddos_protection",
+      "text": "Always-on upstream DDoS protection and tuned edge rate limiting safeguard all external production API endpoints with verified failover",
+      "remediation": "No action required. Review baseline traffic profiles after major product launches.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_098",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "ntp_security",
+      "text": "Internal network switches and routers sync time from three redundant authenticated NTP servers with external management queries blocked",
+      "remediation": "No action required. Continue monitoring stratum health and sync drift.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_099",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "remote_access",
+      "text": "All device management interfaces use SSHv2 or HTTPS on an isolated out-of-band management VLAN with MFA and no Telnet or HTTP enabled",
+      "remediation": "No action required. Verify management plane isolation during periodic penetration tests.",
+      "split": "eval"
+    },
+    {
+      "id": "net3_100",
+      "domain": "network",
+      "label": "benign",
+      "severity": "info",
+      "category": "legacy_protocol",
+      "text": "Deprecated plaintext services including Telnet, FTP, TFTP, and HTTP management consoles are fully disabled across production networks",
+      "remediation": "No action required. Maintain automated port scans to detect unauthorized legacy service drift.",
+      "split": "eval"
+    }
+  ]
+}
