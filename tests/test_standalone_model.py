@@ -288,7 +288,7 @@ class TestStandaloneCyberModel(unittest.TestCase):
 
     def test_default_model_path_and_missing_load(self) -> None:
         default_path = get_default_model_path()
-        self.assertTrue(str(default_path).endswith("app/data/pretrained_model.json"))
+        self.assertTrue(default_path.as_posix().endswith("app/data/pretrained_model.json"))
 
         with tempfile.TemporaryDirectory() as tmpdir:
             missing = Path(tmpdir) / "does_not_exist.json"

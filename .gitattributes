@@ -1,0 +1,16 @@
+# Enforce LF line endings so prompt SHA-256 manifest checks match across Windows, macOS, and Linux
+* text=auto eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.iss text eol=crlf
+*.spec text eol=lf
+*.png binary
+*.gif binary
+*.zip binary
+*.exe binary
